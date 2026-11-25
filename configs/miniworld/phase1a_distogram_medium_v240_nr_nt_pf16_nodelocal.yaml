@@ -1,0 +1,10 @@
+# phase1a_distogram_medium_v240_nr_nt_pf16_chainfix reading ALL data from the node-local copy (data config BioMolDB_20261014_nodelocal) and the node-local
+# catalog catalog_..._distfix_nodelocal.arrow (cif/template paths baked as /local_data1). Same samples, same sampler, same run_dir as the chainfix run: only the
+# data location changes, so a resume from the chainfix last.pt is valid.
+defaults:
+  - phase1a_distogram_medium_v240_nr_nt_pf16_chainfix
+  - override data: BioMolDB_20261014_nodelocal
+  - _self_
+data:
+  train_db:
+    catalog_cache_path: /local_data1/psk6950/BioMolDB_20261014/catalog_trainitem_no_disordered_unified_v240_local_distfix_nodelocal.arrow

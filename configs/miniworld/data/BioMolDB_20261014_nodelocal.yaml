@@ -1,0 +1,20 @@
+# BioMolDB_20261014_local_chainfix with EVERY data file read from the node-local copy (/local_data1/psk6950, one copy per node: node01 and node02).
+# The _local configs only pointed the cif/template/MSA lmdb *strings* at /local_data1; the resources index base (resources_base) stayed on NFS, so the
+# catalog rows' cif/template paths and every runtime MSA lookup (ResourceLocator.msa_paths_for) resolved to /home/psk6950/data/BioMolDB_20261014/lmdb/...
+# (NFS). Here resources_base, the resources index, the antibody list, the CCD lmdb and the train_item table are node-local too.
+# Needs the metadata copied to the node first (scripts/copy_nodelocal_metadata.sh). The catalog cache must be rebuilt for this config (the fingerprint
+# covers resources_base / resources_index_path / train_item_path): use catalog_..._distfix_nodelocal.arrow.
+defaults:
+  - BioMolDB_20261014_local_chainfix
+  - _self_
+
+train_db:
+  ccd_preprocessed_path: /local_data1/psk6950/CCD/preprocessed_CCD.lmdb
+  antibody_seq_id_path: /local_data1/psk6950/BioMolDB_20261014/metadata/ab_seq_id_train_20210930.tsv
+  train_item_path: /local_data1/psk6950/BioMolDB_20261014/metadata/train_item_20210930_distfix.tsv
+  resources_index_path: /local_data1/psk6950/BioMolDB_20261014/metadata/resources.lmdb
+  resources_base: /local_data1/psk6950/BioMolDB_20261014/
+  pdb:
+    # not read in train_item mode (the file is gone); only a string, part of the catalog fingerprint
+    edge_id_to_bias_path: /local_data1/psk6950/BioMolDB_20261014/metadata/train_20210930_edge_node_reldate.tsv
+    ccd_preprocessed_path: /local_data1/psk6950/CCD/preprocessed_CCD.lmdb
