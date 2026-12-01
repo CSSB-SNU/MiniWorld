@@ -1,0 +1,71 @@
+#!/bin/bash
+#SBATCH --job-name=mw_mix
+#SBATCH --partition=h100
+#SBATCH --qos=cssb_h100
+#SBATCH --account=cssb
+#SBATCH --nodes=1
+#SBATCH --ntasks-per-node=1
+#SBATCH --gres=gpu:h100:4
+#SBATCH --cpus-per-task=80
+#SBATCH --mem=512G
+#SBATCH --time=8-00:00:00
+#SBATCH --output=/home/psk6950/MiniWorld-scratch/mix-exp/logs/train_%x_%j.out
+#SBATCH --error=/home/psk6950/MiniWorld-scratch/mix-exp/logs/train_%x_%j.out
+# v2.4.0 nr_nt pf8 ligand-mix experiment (2026-12-01): PHASE=1a (from scratch, 800 epochs) or 2a (frozen phase-1b epoch-900 EMA trunk, 150 epochs),
+# MIX=A (no monomer distillation, ligand 35 %) or B (monomer distillation 49 %, ligand 20 %); configs/miniworld/phase{1a,2a}_..._nr_nt_pf8_mix{A,B}.yaml.
+# 4 GPUs x grad_accum 64 = 256 samples per optimizer step (as the 8-GPU / 2-GPU runs of this line), 80 CPUs, 512G. Node on the command line (-w).
+#   sbatch --job-name=mix_2a_A -w node02 --export=ALL,PHASE=2a,MIX=A docs/operations/v2.4.0/train_mix_v240_nr_nt_pf8.sbatch
+# A restart (crash, requeue) resumes from the newest last.pt of the run root (up to 5 attempts, stops when no new checkpoint appears).
+# Env binaries via PATH (no `pixi run` on the shared env).
+set -uo pipefail
+: "${PHASE:?set PHASE=1a or 2a}" "${MIX:?set MIX=A or B}"
+cd /home/psk6950/MiniWorld
+CAT=/local_data1/psk6950/BioMolDB_20261014/catalog_trainitem_no_disordered_unified_v240_local_distfix_nodelocal_bucket.arrow
+for f in $CAT /local_data1/psk6950/BioMolDB_20261014/metadata/resources.lmdb /local_data1/psk6950/BioMolDB_20261014/metadata/ab_seq_id_train_20210930.tsv /local_data1/psk6950/CCD/preprocessed_CCD.lmdb; do [ -e "$f" ] || { echo "MISSING node-local file $f"; exit 1; }; done
+NGPU=${NGPU:-4}; WORKERS=${WORKERS:-16}
+E=/home/psk6950/MiniWorld/.pixi/envs/cu128
+export PATH=$E/bin:$PATH LD_LIBRARY_PATH=$E/lib:${LD_LIBRARY_PATH:-} CONDA_PREFIX=$E
+export NCCL_DEBUG=WARN TORCH_NCCL_ASYNC_ERROR_HANDLING=1 MW_COMPILE_TIMEOUT=1 PYTHONFAULTHANDLER=1
+export WANDB_BASE_URL=https://api.forge.coreweave.com WANDB_ENTITY=team_gm WANDB_PROJECT=MiniWorld WANDB__SERVICE_WAIT=300
+export TRITON_CACHE_DIR="/tmp/triton_cache_${USER}_v240"; mkdir -p "$TRITON_CACHE_DIR"
+export PYTHONPATH=/home/psk6950/MiniWorld/scripts:${PYTHONPATH:-}
+export MW_SAMPLE_TIMING_DIR=/home/psk6950/MiniWorld-scratch/mix-exp/sample_timing_${PHASE}_mix${MIX}_${SLURM_JOB_ID}; mkdir -p "$MW_SAMPLE_TIMING_DIR"
+export MW_SKIP_SOURCES=""
+if [ "$PHASE" = 1a ]; then
+  ROOT=/home/psk6950/MiniWorld/runs/v2.4.0/phase1a/medium_distogram_L384_nr_nt_pf8_mix$MIX
+  CFG=configs/miniworld/phase1a_distogram_medium_v240_nr_nt_pf8_mix$MIX.yaml
+  export MW_PACKED_LOADER=1 MW_COMPACT_MSA=1 MW_SKIP_UNREAD_STRUCTURE=1
+elif [ "$PHASE" = 2a ]; then
+  ROOT=/home/psk6950/MiniWorld/runs/v2.4.0/phase2a/medium_diffusion_L384_nr_nt_pf8_mix$MIX
+  CFG=configs/miniworld/phase2a_diffusion_medium_v240_nr_nt_pf8_mix$MIX.yaml
+  SEED=/home/psk6950/MiniWorld/runs/v2.4.0/phase2a/medium_diffusion_L384_nr_nt_pf8/seed_ema1b900/epoch=0900_ema.pt
+  [ -f "$SEED" ] || { echo "missing 2a seed $SEED"; exit 1; }
+else
+  echo "PHASE must be 1a or 2a"; exit 1
+fi
+echo "=== job $SLURM_JOB_ID node $SLURM_JOB_NODELIST commit $(git rev-parse --short HEAD) PHASE=$PHASE MIX=$MIX NGPU=$NGPU workers/rank=$WORKERS root $ROOT cfg $CFG"
+before=""
+for attempt in 1 2 3 4 5; do
+  echo "=== attempt $attempt  $(date)"
+  if [ "$PHASE" = 1a ]; then
+    if [ -s "$ROOT/latest_run.txt" ]; then
+      RUN=$(sed -n 1p "$ROOT/latest_run.txt"); CK="--ckpt $RUN/checkpoints/last.pt +train.resume_run_subdir=$RUN"; export MW_WANDB_NEW_RUN=1; echo "resuming $RUN"
+    else CK=""; fi
+    torchrun --standalone --nproc_per_node=$NGPU scripts/run_miniworld_distogram_train.py train \
+      --config $CFG --job-name v240-phase1a-medium-L384-nr-nt-pf8-mix$MIX $CK \
+      train.run_dir="$ROOT" train.use_wandb=true train.num_workers=$WORKERS train.prefetch_factor=4 train.grad_accum_steps=$((256 / NGPU))
+  else
+    LAST=$(ls -t "$ROOT"/*/*/checkpoints/last.pt 2>/dev/null | head -1)
+    if [ -n "$LAST" ]; then CK="--ckpt $LAST"; echo "resuming from $LAST"; else CK="--ckpt $SEED"; fi
+    torchrun --standalone --nproc_per_node=$NGPU scripts/run_miniworld_diffusion_train.py train \
+      --config $CFG --job-name v240-phase2a-medium-L384-nr-nt-pf8-mix$MIX $CK --no-ckpt-strict \
+      train.run_dir="$ROOT" train.use_wandb=true train.num_workers=$WORKERS train.prefetch_factor=8 train.grad_accum_steps=$((256 / NGPU))
+  fi
+  rc=$?
+  echo "==== attempt $attempt EXIT $rc ===="
+  [ $rc -eq 0 ] && break
+  if [ "$PHASE" = 1a ]; then now=$(stat -c %Y "$(sed -n 1p "$ROOT/latest_run.txt" 2>/dev/null)/checkpoints/last.pt" 2>/dev/null || echo 0)
+  else now=$(stat -c %Y "$(ls -t "$ROOT"/*/*/checkpoints/last.pt 2>/dev/null | head -1)" 2>/dev/null || echo 0); fi
+  [ "$now" = "$before" ] && { echo "no new checkpoint since the last attempt: stopping"; break; }
+  before=$now
+done

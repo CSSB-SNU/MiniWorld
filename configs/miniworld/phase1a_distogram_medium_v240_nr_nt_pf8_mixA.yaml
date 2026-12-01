@@ -1,0 +1,33 @@
+# v2.4.0 phase 1a nr_nt pf8 (no recycling, no template, pairformer 8), node-local data, from scratch, MIX A of the ligand-mix experiment (2026-12-01).
+# Mix A = no monomer distillation, PDB type mix of the pre-distfix runs (ligand 35 %); mix B = monomer distillation 49 %, ligand 20 %.
+# Sampler-independent catalog (bucket_unit, built by scripts/build_catalog_bucketed.py from ..._distfix_nodelocal.arrow on each node).
+defaults:
+  - phase1a_distogram_medium_v240_nr_nt_pf8_nodelocal
+  - _self_
+data:
+  train_db:
+    catalog_cache_path: /local_data1/psk6950/BioMolDB_20261014/catalog_trainitem_no_disordered_unified_v240_local_distfix_nodelocal_bucket.arrow
+    # no monomer distillation (the mix the pre-distfix runs actually trained on: their two monomer sources failed every draw)
+    source_weights:
+      pdb: 0.971
+      disordered_pdb: 0.029
+      protein_monomer: 0.0
+      short_protein_monomer: 0.0
+  # PDB item types = the measured effective mix of the pre-distfix runs (ligand-collapse/out/composition.txt, x100): ligand 35 %, PPI 23 %, etc 12 %
+  sampler:
+    protein_ligand: 35.03
+    protein_protein: 23.17
+    etc_interface: 11.80
+    protein_rna: 10.22
+    protein_dna: 4.96
+    antibody_protein: 4.86
+    dna_dna: 2.45
+    rna_rna: 2.43
+    antibody_ligand: 0.67
+    sole: 0.49
+    na_ligand: 0.48
+    antibody_antibody: 0.35
+    dna_rna: 0.24
+train:
+  comment: "v2.4.0-phase1a-distogram-medium-L384-nr-nt-pf8-mixA"
+  run_dir: "runs/v2.4.0/phase1a/medium_distogram_L384_nr_nt_pf8_mixA"

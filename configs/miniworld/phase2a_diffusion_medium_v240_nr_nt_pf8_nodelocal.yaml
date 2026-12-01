@@ -1,0 +1,25 @@
+# v2.4.0 phase 2a for the nr_nt pf8 line: the FROZEN phase-1b (L768, epoch 900) trunk of runs/v2.4.0/phase1b/medium_distogram_L768_nr_nt_pf8 (pairformer 8, NO recycling,
+# NO template module) + a new EDM diffusion head, L384, 150 epochs. Trunk seed = the epoch-900 online EMA weights, weights only, epoch 0
+# (docs/operations/v2.4.0/make_seed_v240.py, pass via --ckpt --no-ckpt-strict). Attention logits of the bias-only token DiT in fp32 (the v2.4.0 2a bf16-logit finding).
+# Data = the phase-1a nr_nt data: ALL files node-local (data config BioMolDB_20261014_nodelocal, catalog ..._distfix_nodelocal.arrow, chain-fixed distillation).
+defaults:
+  - phase2a_diffusion_medium_v240_fp32logit
+  - override data: BioMolDB_20261014_nodelocal
+  - _self_
+
+model:
+  trunk:
+    use_template: false
+    n_recycle_max: 1
+    pairformer:
+      n_block: 8
+      n_checkpoint_segments: 8
+
+data:
+  train_db:
+    catalog_cache_path: /local_data1/psk6950/BioMolDB_20261014/catalog_trainitem_no_disordered_unified_v240_local_distfix_nodelocal.arrow
+
+train:
+  comment: "v2.4.0-phase2a-diffusion-medium-L384-nr-nt-pf8-nodelocal"
+  run_dir: "runs/v2.4.0/phase2a/medium_diffusion_L384_nr_nt_pf8"
+  num_epoch: 150
