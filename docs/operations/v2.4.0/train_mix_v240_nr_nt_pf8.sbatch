@@ -11,8 +11,8 @@
 #SBATCH --time=8-00:00:00
 #SBATCH --output=/home/psk6950/MiniWorld-scratch/mix-exp/logs/train_%x_%j.out
 #SBATCH --error=/home/psk6950/MiniWorld-scratch/mix-exp/logs/train_%x_%j.out
-# v2.4.0 nr_nt pf8 ligand-mix experiment (2026-12-01): PHASE=1a (from scratch, 800 epochs), 1b (L768, 800 -> 900 from the 1a epoch=0800.pt) or 2a (frozen phase-1b epoch-900 EMA trunk, 150 epochs),
-# MIX=A (no monomer distillation, ligand 35 %) or B (monomer distillation 49 %, ligand 20 %); configs/miniworld/phase{1a,2a}_..._nr_nt_pf8_mix{A,B}.yaml.
+# v2.4.0 nr_nt pf8 ligand-mix experiment (2026-12-01): PHASE=1a (from scratch, 800 epochs), 1b (L768, 800 -> 900 from the 1a epoch=0800.pt) or 2a (frozen epoch-900 EMA trunk of the same mix's phase 1b, 150 epochs),
+# 2a seeds from the same mix's phase-1b epoch=0900.pt EMA. MIX=A (no monomer distillation, ligand 35 %) or B (monomer distillation 49 %, ligand 20 %); configs/miniworld/phase{1a,2a}_..._nr_nt_pf8_mix{A,B}.yaml.
 # 4 GPUs x grad_accum 64 = 256 samples per optimizer step (as the 8-GPU / 2-GPU runs of this line), 80 CPUs, 512G. Node on the command line (-w).
 #   sbatch --job-name=mix_2a_A -w node02 --export=ALL,PHASE=2a,MIX=A docs/operations/v2.4.0/train_mix_v240_nr_nt_pf8.sbatch
 # A restart (crash, requeue) resumes from the newest last.pt of the run root (up to 5 attempts, stops when no new checkpoint appears).
@@ -46,8 +46,13 @@ elif [ "$PHASE" = 1b ]; then
 elif [ "$PHASE" = 2a ]; then
   ROOT=/home/psk6950/MiniWorld/runs/v2.4.0/phase2a/medium_diffusion_L384_nr_nt_pf8_mix$MIX
   CFG=configs/miniworld/phase2a_diffusion_medium_v240_nr_nt_pf8_mix$MIX.yaml
-  SEED=/home/psk6950/MiniWorld/runs/v2.4.0/phase2a/medium_diffusion_L384_nr_nt_pf8/seed_ema1b900/epoch=0900_ema.pt
-  [ -f "$SEED" ] || { echo "missing 2a seed $SEED"; exit 1; }
+  # seed = online EMA of this mix's own phase-1b epoch=0900.pt (made once by make_seed_v240.py; refuses if 1b did not reach epoch 900)
+  B1=/home/psk6950/MiniWorld/runs/v2.4.0/phase1b/medium_distogram_L768_nr_nt_pf8_mix$MIX/run1/checkpoints/epoch=0900.pt
+  SEED=$ROOT/seed_ema1b900/epoch=0900_ema.pt
+  if [ ! -f "$SEED" ]; then
+    [ -f "$B1" ] || { echo "phase-1b checkpoint missing ($B1): mix $MIX 1b did not reach epoch 900, not starting 2a"; exit 1; }
+    python docs/operations/v2.4.0/make_seed_v240.py "$B1" 900 "$SEED" || { echo "seed from $B1 failed"; exit 2; }
+  fi
 else
   echo "PHASE must be 1a, 1b or 2a"; exit 1
 fi
