@@ -11,14 +11,14 @@
 #SBATCH --time=8-00:00:00
 #SBATCH --output=/home/psk6950/MiniWorld-scratch/mix-exp/logs/train_%x_%j.out
 #SBATCH --error=/home/psk6950/MiniWorld-scratch/mix-exp/logs/train_%x_%j.out
-# v2.4.0 nr_nt pf8 ligand-mix experiment (2026-12-01): PHASE=1a (from scratch, 800 epochs) or 2a (frozen phase-1b epoch-900 EMA trunk, 150 epochs),
+# v2.4.0 nr_nt pf8 ligand-mix experiment (2026-12-01): PHASE=1a (from scratch, 800 epochs), 1b (L768, 800 -> 900 from the 1a epoch=0800.pt) or 2a (frozen phase-1b epoch-900 EMA trunk, 150 epochs),
 # MIX=A (no monomer distillation, ligand 35 %) or B (monomer distillation 49 %, ligand 20 %); configs/miniworld/phase{1a,2a}_..._nr_nt_pf8_mix{A,B}.yaml.
 # 4 GPUs x grad_accum 64 = 256 samples per optimizer step (as the 8-GPU / 2-GPU runs of this line), 80 CPUs, 512G. Node on the command line (-w).
 #   sbatch --job-name=mix_2a_A -w node02 --export=ALL,PHASE=2a,MIX=A docs/operations/v2.4.0/train_mix_v240_nr_nt_pf8.sbatch
 # A restart (crash, requeue) resumes from the newest last.pt of the run root (up to 5 attempts, stops when no new checkpoint appears).
 # Env binaries via PATH (no `pixi run` on the shared env).
 set -uo pipefail
-: "${PHASE:?set PHASE=1a or 2a}" "${MIX:?set MIX=A or B}"
+: "${PHASE:?set PHASE=1a, 1b or 2a}" "${MIX:?set MIX=A or B}"
 cd /home/psk6950/MiniWorld
 CAT=/local_data1/psk6950/BioMolDB_20261014/catalog_trainitem_no_disordered_unified_v240_local_distfix_nodelocal_bucket.arrow
 for f in $CAT /local_data1/psk6950/BioMolDB_20261014/metadata/resources.lmdb /local_data1/psk6950/BioMolDB_20261014/metadata/ab_seq_id_train_20210930.tsv /local_data1/psk6950/CCD/preprocessed_CCD.lmdb; do [ -e "$f" ] || { echo "MISSING node-local file $f"; exit 1; }; done
@@ -35,13 +35,21 @@ if [ "$PHASE" = 1a ]; then
   ROOT=/home/psk6950/MiniWorld/runs/v2.4.0/phase1a/medium_distogram_L384_nr_nt_pf8_mix$MIX
   CFG=configs/miniworld/phase1a_distogram_medium_v240_nr_nt_pf8_mix$MIX.yaml
   export MW_PACKED_LOADER=1 MW_COMPACT_MSA=1 MW_SKIP_UNREAD_STRUCTURE=1
+elif [ "$PHASE" = 1b ]; then
+  # 1b: L768, 800 -> 900 epochs, from the phase-1a mix epoch=0800.pt (new run dir run1; resumes from its own last.pt after a crash)
+  ROOT=/home/psk6950/MiniWorld/runs/v2.4.0/phase1b/medium_distogram_L768_nr_nt_pf8_mix$MIX
+  CFG=configs/miniworld/phase1b_distogram_medium_v240_nr_nt_pf8_mix$MIX.yaml
+  SRC=$(sed -n 1p /home/psk6950/MiniWorld/runs/v2.4.0/phase1a/medium_distogram_L384_nr_nt_pf8_mix$MIX/latest_run.txt)/checkpoints/epoch=0800.pt
+  RUN=$ROOT/run1
+  [ -f "$RUN/checkpoints/last.pt" ] || [ -f "$SRC" ] || { echo "phase-1a epoch=0800.pt missing ($SRC)"; exit 1; }
+  export MW_PACKED_LOADER=1 MW_COMPACT_MSA=1 MW_SKIP_UNREAD_STRUCTURE=1
 elif [ "$PHASE" = 2a ]; then
   ROOT=/home/psk6950/MiniWorld/runs/v2.4.0/phase2a/medium_diffusion_L384_nr_nt_pf8_mix$MIX
   CFG=configs/miniworld/phase2a_diffusion_medium_v240_nr_nt_pf8_mix$MIX.yaml
   SEED=/home/psk6950/MiniWorld/runs/v2.4.0/phase2a/medium_diffusion_L384_nr_nt_pf8/seed_ema1b900/epoch=0900_ema.pt
   [ -f "$SEED" ] || { echo "missing 2a seed $SEED"; exit 1; }
 else
-  echo "PHASE must be 1a or 2a"; exit 1
+  echo "PHASE must be 1a, 1b or 2a"; exit 1
 fi
 echo "=== job $SLURM_JOB_ID node $SLURM_JOB_NODELIST commit $(git rev-parse --short HEAD) PHASE=$PHASE MIX=$MIX NGPU=$NGPU workers/rank=$WORKERS root $ROOT cfg $CFG"
 before=""
@@ -54,6 +62,12 @@ for attempt in 1 2 3 4 5; do
     torchrun --standalone --nproc_per_node=$NGPU scripts/run_miniworld_distogram_train.py train \
       --config $CFG --job-name v240-phase1a-medium-L384-nr-nt-pf8-mix$MIX $CK \
       train.run_dir="$ROOT" train.use_wandb=true train.num_workers=$WORKERS train.prefetch_factor=4 train.grad_accum_steps=$((256 / NGPU))
+  elif [ "$PHASE" = 1b ]; then
+    if [ -f "$RUN/checkpoints/last.pt" ]; then CK="$RUN/checkpoints/last.pt"; else CK="$SRC"; fi
+    echo "ckpt $CK"; export MW_WANDB_NEW_RUN=1
+    torchrun --standalone --nproc_per_node=$NGPU scripts/run_miniworld_distogram_train.py train \
+      --config $CFG --job-name v240-phase1b-medium-L768-nr-nt-pf8-mix$MIX --ckpt "$CK" +train.resume_run_subdir="$RUN" \
+      train.run_dir="$ROOT" train.use_wandb=true train.num_workers=$WORKERS train.prefetch_factor=4 train.grad_accum_steps=$((256 / NGPU))
   else
     LAST=$(ls -t "$ROOT"/*/*/checkpoints/last.pt 2>/dev/null | head -1)
     if [ -n "$LAST" ]; then CK="--ckpt $LAST"; echo "resuming from $LAST"; else CK="--ckpt $SEED"; fi
@@ -65,6 +79,7 @@ for attempt in 1 2 3 4 5; do
   echo "==== attempt $attempt EXIT $rc ===="
   [ $rc -eq 0 ] && break
   if [ "$PHASE" = 1a ]; then now=$(stat -c %Y "$(sed -n 1p "$ROOT/latest_run.txt" 2>/dev/null)/checkpoints/last.pt" 2>/dev/null || echo 0)
+  elif [ "$PHASE" = 1b ]; then now=$(stat -c %Y "$RUN/checkpoints/last.pt" 2>/dev/null || echo 0)
   else now=$(stat -c %Y "$(ls -t "$ROOT"/*/*/checkpoints/last.pt 2>/dev/null | head -1)" 2>/dev/null || echo 0); fi
   [ "$now" = "$before" ] && { echo "no new checkpoint since the last attempt: stopping"; break; }
   before=$now
