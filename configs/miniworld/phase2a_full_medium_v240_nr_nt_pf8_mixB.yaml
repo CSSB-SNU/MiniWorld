@@ -1,0 +1,17 @@
+# v2.4.0 phase 2a_full nr_nt pf8, MIX B of the ligand-mix experiment: phase2a_diffusion_medium_v240_nr_nt_pf8_mixB (seed = this mix's phase-1b epoch-900 EMA + NEW EDM head, L384)
+# with the TRUNK UNFROZEN, exactly as phase2a_full_medium_v240_nr_nt_pf8_nodelocal: one learning rate for every parameter, distogram aux loss 0.03, 200 epochs from epoch 0.
+defaults:
+  - phase2a_diffusion_medium_v240_nr_nt_pf8_mixB
+  - _self_
+train:
+  comment: "v2.4.0-phase2a-full-diffusion-medium-L384-nr-nt-pf8-mixB"
+  run_dir: "runs/v2.4.0/phase2a_full/medium_diffusion_L384_nr_nt_pf8_mixB"
+  num_epoch: 200
+  trunk_lr_scale: 1.0
+  param_policy:
+    freeze: []
+    default: load_existing
+model:
+  freeze_trunk: false
+loss:
+  distogram_loss: 0.03
