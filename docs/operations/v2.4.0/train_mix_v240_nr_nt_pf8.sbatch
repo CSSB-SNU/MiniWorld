@@ -75,7 +75,8 @@ for attempt in 1 2 3 4 5; do
       train.run_dir="$ROOT" train.use_wandb=true train.num_workers=$WORKERS train.prefetch_factor=4 train.grad_accum_steps=$((256 / NGPU))
   else
     LAST=$(ls -t "$ROOT"/*/*/checkpoints/last.pt 2>/dev/null | head -1)
-    if [ -n "$LAST" ]; then CK="--ckpt $LAST"; echo "resuming from $LAST"; else CK="--ckpt $SEED"; fi
+    # resume only a last.pt written after this seed (a run from an older seed, e.g. the cancelled 2026-12-01 2a on the shared seed, is never picked up)
+    if [ -n "$LAST" ] && [ "$LAST" -nt "$SEED" ]; then CK="--ckpt $LAST"; echo "resuming from $LAST"; else CK="--ckpt $SEED"; echo "starting from seed $SEED"; fi
     torchrun --standalone --nproc_per_node=$NGPU scripts/run_miniworld_diffusion_train.py train \
       --config $CFG --job-name v240-phase2a-medium-L384-nr-nt-pf8-mix$MIX $CK --no-ckpt-strict \
       train.run_dir="$ROOT" train.use_wandb=true train.num_workers=$WORKERS train.prefetch_factor=8 train.grad_accum_steps=$((256 / NGPU))
