@@ -1,0 +1,13 @@
+# v2.4.0 phase 2a nr_nt pf8 (phase-1b epoch-900 EMA trunk + new EDM head, L384), MIX D of the ligand-mix experiment (2026-12-07); base of phase2a_full_..._mixD.
+# Mix D = mix B with protein_ligand 55 -> 200 (ligand 35 % of all samples, distillation 50 %).
+defaults:
+  - phase2a_diffusion_medium_v240_nr_nt_pf8_mixB
+  - _self_
+data:
+  train_db:
+    catalog_cache_path: /local_data1/psk6950/BioMolDB_20261014/catalog_trainitem_no_disordered_unified_v240_local_distfix_nodelocal_bucket.arrow
+  sampler:
+    protein_ligand: 200.0
+train:
+  comment: "v2.4.0-phase2a-diffusion-medium-L384-nr-nt-pf8-mixD"
+  run_dir: "runs/v2.4.0/phase2a/medium_diffusion_L384_nr_nt_pf8_mixD"

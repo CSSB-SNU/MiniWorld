@@ -1,0 +1,26 @@
+# v2.4.0 phase 1b nr_nt pf8 (no recycling, no template, pairformer 8), node-local data, MIX D (see phase1a_distogram_medium_v240_nr_nt_pf8_mixD.yaml) of the ligand-mix experiment (2026-12-07).
+# Continues the phase-1a mix-D full state (weights, EMA, Adam, scheduler, epoch counter) from epoch=0800.pt of runs/v2.4.0/phase1a/medium_distogram_L384_nr_nt_pf8_mixD.
+# L768 / 8192 atoms with per-block activation checkpointing, num_epoch 900 = 100 more epochs (same 1b settings as phase1b_distogram_medium_v240_nr_nt_pf8_nodelocal);
+# data, sampler and source weights are the phase-1a mix-D ones.
+defaults:
+  - phase1a_distogram_medium_v240_nr_nt_pf8_mixD
+  - _self_
+
+model:
+  trunk:
+    msa_module:
+      n_checkpoint_segments: 4     # = n_block
+    pairformer:
+      n_checkpoint_segments: 8     # = n_block (pf8)
+
+data:
+  crop:
+    max_tokens: 768
+    max_atoms: 8192
+
+train:
+  comment: "v2.4.0-phase1b-distogram-medium-L768-nr-nt-pf8-mixD"
+  run_dir: "runs/v2.4.0/phase1b/medium_distogram_L768_nr_nt_pf8_mixD"
+  num_epoch: 900
+  bucket_token_multiple: 768
+  bucket_atom_multiple: 8192

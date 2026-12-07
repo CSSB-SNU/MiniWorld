@@ -1,0 +1,16 @@
+# v2.4.0 phase 2a nr_nt pf8 (phase-1b epoch-900 EMA trunk + new EDM head, L384), MIX C of the ligand-mix experiment (2026-12-07); base of phase2a_full_..._mixC.
+# Mix C = mix B with protein_monomer 0.495 -> 0.225 (renormalised: pdb 66.7 %, long distillation 30 %, ligand 27.2 %).
+defaults:
+  - phase2a_diffusion_medium_v240_nr_nt_pf8_mixB
+  - _self_
+data:
+  train_db:
+    catalog_cache_path: /local_data1/psk6950/BioMolDB_20261014/catalog_trainitem_no_disordered_unified_v240_local_distfix_nodelocal_bucket.arrow
+    source_weights:
+      pdb: 0.5
+      disordered_pdb: 0.02
+      protein_monomer: 0.225
+      short_protein_monomer: 0.005
+train:
+  comment: "v2.4.0-phase2a-diffusion-medium-L384-nr-nt-pf8-mixC"
+  run_dir: "runs/v2.4.0/phase2a/medium_diffusion_L384_nr_nt_pf8_mixC"
