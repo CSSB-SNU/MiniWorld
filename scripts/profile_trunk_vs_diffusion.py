@@ -205,7 +205,7 @@ def main() -> None:
         if args.mode == "cudagraph" and k == min(trunk):
             # Addresses alone do not establish graph coverage: eager tail ops,
             # clones and graph-tree lifetime tracking can change these addresses.
-            # Use audit_phase2_cudagraph.py for actual launch/capture counts.
+            # Measure actual launch/capture counts with a profiler (the old audit_phase2_cudagraph.py used engine 2.x settings and was removed).
             with torch.no_grad():
                 a = cond_fn(
                     batch.msa,

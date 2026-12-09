@@ -1,5 +1,7 @@
 # PyTorch vs upgraded foldjet-engine — 2026-09-15
 
+> 2026-12-09: scripts/benchmark_engine_h100.py removed (engine 2.x API); the commands below are a record and no longer run.
+
 ## Scope and method
 
 These are module benchmarks, not whole-model or optimizer-step timings. All times

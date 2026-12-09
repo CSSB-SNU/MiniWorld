@@ -1,5 +1,7 @@
 # H100 kernel upgrade — 2026-09-15
 
+> 2026-12-09: scripts/benchmark_engine_h100.py removed (engine 2.x API); the commands below are a record and no longer run.
+
 ## Installed changes
 
 Base engine: `1bc0803e3b2fef3b963fdc383e090c0adcccdb43` plus the three existing

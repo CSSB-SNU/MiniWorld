@@ -47,7 +47,7 @@ PYTHONPATH=$D python $D/check_whole_graph.py 7r6r --det --ncyc=1  # 그래프 �
 | `settings.sh` | 가장 빠른 설정(스위치만, 경로 없음) |
 | `pfx_common.py` | 설정과 모델 생성, 체크포인트 로드 |
 | `step.py` | 학습 스텝: 트렁크(recycle, 마지막 사이클만 기울기), mini-rollout, confidence 헤드, 확산 학습, 손실, 역전파, 옵티마이저 |
-| `patch_engine.py` | Protenix 블록을 엔진 모듈로 교체(pair 스택, 템플릿, MSA, token DiT, atom 트랜스포머) |
+| (`patch_engine.py`) | removed 2026-12-09 (engine 2.x API): Protenix 블록을 엔진 2.x 모듈로 바꾸던 파일. `--patch`는 이제 오류로 멈춘다 |
 | `pfx_graphsafe.py` | 호스트 동기화 제거: 고정 MSA 깊이, GPU 회전, 토큰 수 명시 |
 | `pfx_loss_gs.py` | 그래프 안전 Protenix 손실(샘플 고정 데이터 사전 계산, 강체 정렬은 Horn 쿼터니언) |
 | `pfx_slddt_cuda.py` | smooth LDDT 순전파와 기울기를 한 번에 계산하는 CUDA 커널 |

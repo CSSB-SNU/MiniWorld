@@ -1,5 +1,7 @@
 # Transition performance recheck — 2026-09-15
 
+> 2026-12-09: scripts/audit_transition_performance.py removed (engine 2.x API); the commands below are a record and no longer run.
+
 ## Findings
 
 The width512 training slowdown reproduces in an alternating, same-process,

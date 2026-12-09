@@ -24,8 +24,8 @@ if pfx_options.OPTIONS.capture:
     for _n in ("atom_attention_encoder", "atom_attention_decoder"):
         getattr(m.diffusion_module, _n).atom_transformer.register_forward_pre_hook(_hook(_n), with_kwargs=True)
 if pfx_options.OPTIONS.patch:
-    import patch_engine
-    patch_engine.install(m, cfg, pfx_options.OPTIONS.patch)
+    # patch_engine.py (Protenix blocks swapped for engine 2.x modules) was removed 2026-12-09: engine 2.x API only
+    raise SystemExit("--patch: patch_engine.py was removed (engine 2.x API); foldjet-engine has no drop-in replacement here")
 m.train()
 d = torch.load(FEATS / f"{name}.pt", weights_only=False)
 from protenix.model.protenix import update_input_feature_dict

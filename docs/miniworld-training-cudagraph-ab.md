@@ -1,5 +1,7 @@
 # Phase 1a: torch.compile + CUDA graph 실측
 
+> 2026-12-09: scripts/benchmark_miniworld_training_graph.py removed (engine 2.x API); the commands below are a record and no longer run.
+
 ## 결과
 
 **양쪽 모두 `torch.compile(dynamic=False)`를 켰다.** Inductor 자체 CUDA graph는

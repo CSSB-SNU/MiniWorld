@@ -1,5 +1,7 @@
 # Transition: forced Triton versus H100 auto — 2026-09-15
 
+> 2026-12-09: scripts/audit_transition_triton.py removed (engine 2.x API); the commands below are a record and no longer run.
+
 ## Result
 
 For the two small token-row inputs, the existing Triton split implementation is

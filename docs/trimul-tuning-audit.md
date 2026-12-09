@@ -1,5 +1,7 @@
 # TriMul tuning audit — 2026-09-15
 
+> 2026-12-09: scripts/summarize_trimul_tuning.py removed (engine 2.x API); the commands below are a record and no longer run.
+
 > Follow-up: the native cache and driver gaps described below are fixed.
 > [Applied H100 tuning](trimul-h100-tuning.md) verifies9/9 native keys and reports
 > measured gains and remaining small-shape/compiled-path limitations.

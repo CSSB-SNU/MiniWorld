@@ -1,5 +1,7 @@
 # Phase 2 CUDA Graph / ln_pair.bias audit (2026-09-15)
 
+> 2026-12-09: scripts/audit_phase2_cudagraph.py, audit_engine_wiring.py, audit_ln_pair_bias.py and diag_cudagraph.py removed (engine 2.x API); the commands below are a record and no longer run.
+
 For the subsequent complete engine wiring changes and their validation, see
 [engine-wiring-audit.md](engine-wiring-audit.md). The measurements below describe
 the intermediate versions identified by their job IDs.
