@@ -6,7 +6,7 @@ This update broadens the custom SM90 CuTe epilogues and gives all 14 native buil
 operations persistent, incremental tuning. Generic Quack GEMM keeps Quack's own
 autotuner; the measured cuBLAS/Quack contraction backend policy is unchanged.
 
-Candidate definitions live in `miniworld_engine/autotune/cute_config.py`.
+Candidate definitions live in `foldjet_engine/autotune/cute_config.py`.
 `native.candidates_for(op, bucket)` exposes the exact declared grid without a GPU.
 Run `python scripts/report_native_search.py` to inspect tiles and scheduling axes.
 

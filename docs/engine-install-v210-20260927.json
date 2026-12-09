@@ -6,9 +6,9 @@
     "cu128": {
       "version": "2.1.0",
       "source_commit": "afd54410a0bf59a204b6ca00af38909a684cf50f",
-      "import_path": "/home/psk6950/MiniWorld/.pixi/envs/cu128/lib/python3.10/site-packages/miniworld_engine",
+      "import_path": "/home/psk6950/MiniWorld/.pixi/envs/cu128/lib/python3.10/site-packages/foldjet_engine",
       "direct_url": {
-        "url": "file:///home/psk6950/miniworld-engine",
+        "url": "file:///home/psk6950/foldjet-engine",
         "vcs_info": {
           "commit_id": "afd54410a0bf59a204b6ca00af38909a684cf50f",
           "requested_revision": "afd54410a0bf59a204b6ca00af38909a684cf50f",
@@ -16,7 +16,7 @@
         }
       },
       "changed_packages": {
-        "miniworld-engine": [
+        "foldjet-engine": [
           "1.0.0",
           "2.1.0"
         ]
@@ -48,12 +48,12 @@
     "engine": {
       "version": "2.1.0",
       "source_commit": "afd54410a0bf59a204b6ca00af38909a684cf50f",
-      "import_path": "/home/psk6950/miniworld-engine/src/miniworld_engine",
+      "import_path": "/home/psk6950/foldjet-engine/src/foldjet_engine",
       "direct_url": {
         "dir_info": {
           "editable": true
         },
-        "url": "file:///home/psk6950/miniworld-engine"
+        "url": "file:///home/psk6950/foldjet-engine"
       },
       "changed_packages": {},
       "packaged_files_compared": 0,

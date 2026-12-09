@@ -263,7 +263,7 @@
       "noise_freq": 256,
       "num_res_class": 32,
       "n_distogram_bins": 96,
-      "implementation": "miniworld_engine",
+      "implementation": "foldjet_engine",
       "use_checkpoint": false
     },
     "input_feat_embbeder": {
@@ -272,7 +272,7 @@
       "d_pair": 16,
       "n_head": 4,
       "use_qk_norm": false,
-      "implementation": "miniworld_engine",
+      "implementation": "foldjet_engine",
       "n_block": 3,
       "n_checkpoint_segments": null
     },
@@ -290,7 +290,7 @@
       "pairformer": {
         "d_pair": 128,
         "p_drop": 0.25,
-        "implementation": "miniworld_engine",
+        "implementation": "foldjet_engine",
         "n_block": 16,
         "n_checkpoint_segments": 16,
         "use_single": false,
@@ -306,7 +306,7 @@
         "p_drop": 0.25,
         "p_drop_msa": 0.15,
         "mask_interchain": false,
-        "implementation": "miniworld_engine",
+        "implementation": "foldjet_engine",
         "num_res_class": 32,
         "n_block": 4,
         "n_checkpoint_segments": 4
@@ -320,7 +320,7 @@
         "n_checkpoint_segments": null,
         "dropout_prob": 0.25,
         "out_init": "default",
-        "implementation": "MINIWORLD_ENGINE"
+        "implementation": "FOLDJET_ENGINE"
       }
     }
   },

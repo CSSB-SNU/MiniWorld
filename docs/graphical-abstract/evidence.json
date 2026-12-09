@@ -12,13 +12,13 @@
       "description": "Historical Triton versus our selected TriMul checkpoints"
     },
     "X384": {
-      "path": "/home/psk6950/miniworld-engine/experiments/transition_fused/records/wired-L384.json",
+      "path": "/home/psk6950/foldjet-engine/experiments/transition_fused/records/wired-L384.json",
       "sha256": "affbfcebcfdf32346b6c1945d73ab65cdd1127ac64a2b0a30c428be699d36ee9",
       "kind": "timing JSON",
       "description": "Wired D128 residual Transition module, forward + backward"
     },
     "X768": {
-      "path": "/home/psk6950/miniworld-engine/experiments/transition_fused/records/wired-L768.json",
+      "path": "/home/psk6950/foldjet-engine/experiments/transition_fused/records/wired-L768.json",
       "sha256": "54fb2757a4b017c02164adc93bc2292bc7084ec62a9b9f87300d4f792c53b3ca",
       "kind": "timing JSON",
       "description": "Wired D128 residual Transition module, forward + backward"
@@ -48,58 +48,58 @@
       "description": "Engine PWA module timing, S1024 L384"
     },
     "C1": {
-      "path": "/home/psk6950/miniworld-engine/src/miniworld_engine/kernels/trimul_inproj/cuda/h100_inference.py",
+      "path": "/home/psk6950/foldjet-engine/src/foldjet_engine/kernels/trimul_inproj/cuda/h100_inference.py",
       "sha256": "1d43d0db0ab7869306953e361f7420c521ff70aaaed67fef7ff787693bb45dcf",
       "kind": "implementation",
-      "description": "src/miniworld_engine/kernels/trimul_inproj/cuda/h100_inference.py"
+      "description": "src/foldjet_engine/kernels/trimul_inproj/cuda/h100_inference.py"
     },
     "C2": {
-      "path": "/home/psk6950/miniworld-engine/src/miniworld_engine/kernels/trimul_inproj/cuda/h100_training.py",
+      "path": "/home/psk6950/foldjet-engine/src/foldjet_engine/kernels/trimul_inproj/cuda/h100_training.py",
       "sha256": "ea013d9e824beff7342724d3bf598d41d7e9a940b3bd65cf98c6ae9bb33c8e39",
       "kind": "implementation",
-      "description": "src/miniworld_engine/kernels/trimul_inproj/cuda/h100_training.py"
+      "description": "src/foldjet_engine/kernels/trimul_inproj/cuda/h100_training.py"
     },
     "C3": {
-      "path": "/home/psk6950/miniworld-engine/src/miniworld_engine/kernels/trimul_inproj/cuda/h100_sources/inference/tmn_kernels.cuh",
+      "path": "/home/psk6950/foldjet-engine/src/foldjet_engine/kernels/trimul_inproj/cuda/h100_sources/inference/tmn_kernels.cuh",
       "sha256": "137fdd389d290918466f0089858cf9db54e007cd3d2e1e61eb0e61ffbd9db7f2",
       "kind": "implementation",
-      "description": "src/miniworld_engine/kernels/trimul_inproj/cuda/h100_sources/inference/tmn_kernels.cuh"
+      "description": "src/foldjet_engine/kernels/trimul_inproj/cuda/h100_sources/inference/tmn_kernels.cuh"
     },
     "C4": {
-      "path": "/home/psk6950/miniworld-engine/src/miniworld_engine/kernels/transition/cuda/fused_sm90a.py",
+      "path": "/home/psk6950/foldjet-engine/src/foldjet_engine/kernels/transition/cuda/fused_sm90a.py",
       "sha256": "478734a89873cc93d0b65ee2a72c42396060b83470f69563686c9ca6b44df05f",
       "kind": "implementation",
-      "description": "src/miniworld_engine/kernels/transition/cuda/fused_sm90a.py"
+      "description": "src/foldjet_engine/kernels/transition/cuda/fused_sm90a.py"
     },
     "C5": {
-      "path": "/home/psk6950/miniworld-engine/src/miniworld_engine/integrations/opm_train.py",
+      "path": "/home/psk6950/foldjet-engine/src/foldjet_engine/integrations/opm_train.py",
       "sha256": "c699b7c5dac7cd58af599ff3d2b7704b41f600baed3b1af00e14f0cf2d46c60e",
       "kind": "implementation",
-      "description": "src/miniworld_engine/integrations/opm_train.py"
+      "description": "src/foldjet_engine/integrations/opm_train.py"
     },
     "C6": {
-      "path": "/home/psk6950/miniworld-engine/src/miniworld_engine/integrations/pwa_train.py",
+      "path": "/home/psk6950/foldjet-engine/src/foldjet_engine/integrations/pwa_train.py",
       "sha256": "7248b77d25840c6a55fbd71d261866e498c118bcdbcca953d0a7a0afd71fa873",
       "kind": "implementation",
-      "description": "src/miniworld_engine/integrations/pwa_train.py"
+      "description": "src/foldjet_engine/integrations/pwa_train.py"
     },
     "C7": {
-      "path": "/home/psk6950/miniworld-engine/src/miniworld_engine/kernels/layernorm_linear/cute/gemm_layernorm_linear_fused.py",
+      "path": "/home/psk6950/foldjet-engine/src/foldjet_engine/kernels/layernorm_linear/cute/gemm_layernorm_linear_fused.py",
       "sha256": "5ff67208551a2a9fa8b3569db2f9a7d34578ff3c8a05a961e814dc208b35119d",
       "kind": "implementation",
-      "description": "src/miniworld_engine/kernels/layernorm_linear/cute/gemm_layernorm_linear_fused.py"
+      "description": "src/foldjet_engine/kernels/layernorm_linear/cute/gemm_layernorm_linear_fused.py"
     },
     "C8": {
-      "path": "/home/psk6950/miniworld-engine/src/miniworld_engine/modules/triangle_attention/module.py",
+      "path": "/home/psk6950/foldjet-engine/src/foldjet_engine/modules/triangle_attention/module.py",
       "sha256": "f82895b102302177abe062ecc4581325a0b79d922471d47833106a8be5f10557",
       "kind": "implementation",
-      "description": "src/miniworld_engine/modules/triangle_attention/module.py"
+      "description": "src/foldjet_engine/modules/triangle_attention/module.py"
     },
     "C9": {
-      "path": "/home/psk6950/miniworld-engine/src/miniworld_engine/kernels/triangle_attention/cuda/training_forward.py",
+      "path": "/home/psk6950/foldjet-engine/src/foldjet_engine/kernels/triangle_attention/cuda/training_forward.py",
       "sha256": "10f00912a7010da430948af391ad634fb699004b1be34b8e0269ccc3c2d1e3a7",
       "kind": "implementation",
-      "description": "src/miniworld_engine/kernels/triangle_attention/cuda/training_forward.py"
+      "description": "src/foldjet_engine/kernels/triangle_attention/cuda/training_forward.py"
     }
   },
   "records": [

@@ -1,11 +1,11 @@
 # MiniWorld 저장소와 개발 상태
 
-> 2026-12-09: 엔진은 **foldjet-engine**(PyPI `foldjet-engine==1.0.1`, import `foldjet_engine`; miniworld-engine 3.0.12를 1.0.0으로 이름만 바꾼 것)이고, diffusion 코드는 **FoldJet**(`foldjet.diffusion`, GitHub `CSSB-SNU/foldjet` 커밋 pin; 예전 FoldForge)에서 온다. `libs/FoldForge` 서브모듈과 비상업 라이선스(CC BY-NC-SA)인 AlphaFold 3 코드가 든 `foldforge-af3-data` 의존성은 없앴다. 아래의 miniworld-engine / FoldForge 항목은 당시 이름 그대로 둔 이력이다.
+> 2026-12-09: 엔진은 **foldjet-engine**(PyPI `foldjet-engine==1.0.1`, import `foldjet_engine`; 버전 번호는 1.0.0부터 새로 시작)이고, diffusion 코드는 **FoldJet**(`foldjet.diffusion`, GitHub `CSSB-SNU/foldjet` 커밋 pin)에서 온다. 서브모듈과 비상업 라이선스(CC BY-NC-SA)인 AlphaFold 3 코드가 든 의존성은 없앴다. 아래 항목은 이력이다(버전 2.x / 3.x는 1.0.0 이전 번호).
 
-> 2026-10-13: team-gm은 MiniWorld에 흡수됐고, 저장소는 **MiniWorld와 miniworld-engine 둘뿐**이다. `libs/team-gm`·`libs/structcooker` 서브모듈은 없다(코드 위치는 [docs/README.md](README.md)). 아래 team-gm 항목과 2026-09~10월 표는 이력이다.
+> 2026-10-13: team-gm은 MiniWorld에 흡수됐고, 저장소는 **MiniWorld와 foldjet-engine 둘뿐**이다. `libs/team-gm`·`libs/structcooker` 서브모듈은 없다(코드 위치는 [docs/README.md](README.md)). 아래 team-gm 항목과 2026-09~10월 표는 이력이다.
 
 
-2026-09-27: MiniWorld, miniworld-engine, team-gm의 로컬·원격 작업 브랜치를 **main으로 통합**했다.
+2026-09-27: MiniWorld, foldjet-engine, team-gm의 로컬·원격 작업 브랜치를 **main으로 통합**했다.
 main에 포함된 로컬 브랜치 63개와 원격 브랜치 7개를 삭제했다.
 정리 대상 7개 저장소는 `main`을 사용하며, engine에는 `mpnn`과
 `backup/mpnn-pre-rebase-20260913`도 로컬·원격에 유지했다.
@@ -17,8 +17,8 @@ main에 포함된 로컬 브랜치 63개와 원격 브랜치 7개를 삭제했�
 | 저장소 | 개발 경로 | 브랜치 |
 |---|---|---|
 | MiniWorld | `/home/psk6950/MiniWorld` | `main` |
-| foldjet-engine (예전 miniworld-engine) | `/home/psk6950/foldjet-engine` (`miniworld-engine`은 이 경로의 symlink) | `main` |
-| FoldJet (예전 FoldForge) | `/home/psk6950/foldjet` | `main` |
+| foldjet-engine | `/home/psk6950/foldjet-engine` (`/home/psk6950/miniworld-engine`은 이 경로를 가리키는 symlink) | `main` |
+| FoldJet | `/home/psk6950/foldjet` | `main` |
 | team-gm | (MiniWorld에 흡수, 2026-10-13) | - |
 
 `MiniWorld/.engine-release-2.0.0`은 이전 engine `3026c6bc`를 보존한 호환용 detached worktree다.
@@ -30,7 +30,7 @@ detached HEAD로 전환했다. 파일은 그대로이며, 최신 실행 코드�
 2026-09-29: MiniWorld와 team-gm의 engine pin을 모두 `32c0e4a037b2c56087289cd01a406e9c37ce34c7`로
 올렸다. v2.2.0 이후 main(`335a74a2`)에 FP32 TriMul/Transition 추론 수정을 더한 engine 브랜치
 `fix/trimul-bidir-infer-fp32`의 커밋이다. v2.2.0은 CuTe DSL 커널을 제거하고
-CUDA + Triton만 남겼으므로 team-gm의 `miniworld-engine[cute]` extra와 quack/CUTLASS DSL
+CUDA + Triton만 남겼으므로 team-gm의 `foldjet-engine[cute]` extra와 quack/CUTLASS DSL
 constraint를 없앴다. 함께 torch 2.13.0(cu12 = cu129 index), cuequivariance 0.12로 올렸다.
 pixi 환경 이름 `cu128`은 실행 스크립트 호환을 위해 유지하지만 내용은 CUDA 12.9 / torch
 2.13.0+cu129다. 삭제된 CuTe 모듈을 import하던 테스트·스크립트와 v2.1 설치본용 patch/캐시
@@ -71,10 +71,11 @@ fused Transition D128의 CTA/DW replica 탐색을 연결했다. 모든 연구 CU
 공간이 통합 튜너로 덮였다는 뜻은 아니다. 고정/manual schedule은 별도로 명시했다.
 
 ```sh
-miniworld-engine build all
-miniworld-engine build all --mode train
-miniworld-engine build all --backend native --mode eval
-miniworld-engine build all grid --include-alternatives --gpus all
+# the engine 2.x build CLI (foldjet-engine has no CLI; see docs/operations/engine-prebuild.md)
+python -m foldjet_engine.cli build all
+python -m foldjet_engine.cli build all --mode train
+python -m foldjet_engine.cli build all --backend native --mode eval
+python -m foldjet_engine.cli build all grid --include-alternatives --gpus all
 ```
 
 `build trunk/diffusion/mpnn`은 기존 per-op 진단 경로다. 기본 production 정책은 `build all`
@@ -104,7 +105,7 @@ CUDA의 `default → expanded → 구조 variant` 확장 방향은
   TriangleAttention checkpoint18246 runtime, 원격 MPNN 구현·측정 기록.
 - team-gm: 최신 main의 per-block checkpoint API와 기존 segmented API 호환,
   prepared pair bias API, valid-atom diffusion loss, SWA 연구 구현,
-  FoldForge adapter와 inference bucket 확장.
+  FoldJet adapter와 inference bucket 확장.
 
 현재 구현과 충돌하는 오래된 코드는 main 안의 `docs/archive/history/legacy-branches/`에 파일·provenance로
 보존하고 branch 이력도 연결했다. BioMol/AF3 구형 API를 현재 API에 덮어쓰거나,
@@ -185,7 +186,7 @@ DataCooker의 과거 `gh-pages`는 생성된 사이트 배포 이력이므로 �
 정확한 team-gm/StructCooker gitlink를 복원한다. `pixi install -e cu128` 후
 `pixi run -e cu128 engine-setup`으로 버전 pin과 필수 파일을 검사한다. 엔진은 PyPI 릴리스(`foldjet-engine==1.0.1`)이고
 kernels wheel에 H100(sm_90) CUDA 커널이 들어 있어 H100에서는 첫 호출에 nvcc가 돌지 않는다. B200(sm_100) 커널도
-foldjet-engine 1.0.0(= miniworld-engine 3.0.12)부터 wheel에 들어 있다.
+foldjet-engine 1.0.0부터 wheel에 들어 있다.
 절차와 소요 시간: [engine-prebuild](operations/engine-prebuild.md).
 engine 1.x용 `apply_engine_audit_patches.py`는 역사 자료이며 main에는 자동 적용하지 않는다.
 
@@ -223,7 +224,7 @@ GPU 테스트 232 passed, CPU 테스트는 engine main 대비 새 실패 없음.
 
 ## 2026-10-13: team-gm 흡수와 환경변수의 config 이전
 
-- **engine main `b7dd8462`**(원격 main `32c76bc9` smooth LDDT 위 커밋 6개): `miniworld_engine.architecture`(blocks, layers,
+- **engine main `b7dd8462`**(원격 main `32c76bc9` smooth LDDT 위 커밋 6개): `foldjet_engine.architecture`(blocks, layers,
   diffusion, geometry), 스위치 약 65개를 `settings` 필드로 이전, 미사용 환경변수 삭제, 제거된 변수 경고,
   `rope_angles_bf16_compat`(수정 전 RoPE 각도로 학습한 체크포인트용).
 - **MiniWorld main**: team-gm을 `miniworld.training`·`miniworld.diffusion`·`miniworld.modules`·`miniworld.utils` 등으로 흡수,
@@ -238,18 +239,18 @@ GPU 테스트 232 passed, CPU 테스트는 engine main 대비 새 실패 없음.
 - 미커밋 작업이 있던 `team-gm` detached HEAD `b0ca024`(원격에 없는 커밋 4개)는 번들로 보존했다
   (`team-gm-b0ca024-unpushed-20261013.bundle`).
 
-2026-10-20: engine 의존성을 git pin(`545b6850`)에서 PyPI 릴리스 `miniworld-engine==2.3.2`로 바꿨다. 2.3.2 wheel은 H100(sm_90)
+2026-10-20: engine 의존성을 git pin(`545b6850`)에서 PyPI 릴리스 engine 2.3.2로 바꿨다. 2.3.2 wheel은 H100(sm_90)
 커널 336개(CUDA 12.9·13.0 각 168개, 이 저장소의 SWA atom DiT·bias-only DiT 포함)를 미리 컴파일해 싣고, 커널은 include 그래프
 기반 내용 키로 찾는다. 그래서 H100에서 `engine-prebuild`가 더는 필요 없다: 빈 캐시·CUTLASS 없음 상태에서
 `prebuild_engine.py --mode all`의 26개 프로덕션 shape(추론 rung·학습 crop)이 컴파일 0건으로 돈다. 이 pin에는 545b6850 이후의
 H100 TriMul D128~512 배치와 TriangleAttention 배치, OOM 대신 B 분할, bias-only DiT 증강별 pair bias도 들어 있다.
 
-2026-10-21: engine pin을 `miniworld-engine==2.3.3`(PyPI)으로 올렸다. H100 TriangleAttention forward의 softmax offset 버그 수정(학습된
+2026-10-21: engine pin을 engine 2.3.3(PyPI)으로 올렸다. H100 TriangleAttention forward의 softmax offset 버그 수정(학습된
 가중치에서 logit이 커지면 inf / NaN), ending-node pair bias 방향 옵션(`transposed_bias`), AF3 atom attention(`LocalDiTBlock(kv_norm,
 key_window)`, CUDA 그래프 캡처 지원), token DiT 샘플별 pair bias(학습), local DiT QK-norm, (pointer, version) 캐시 동일성 검사가 들어
 있다. wheel의 H100 커널 354개(CUDA 12.9·13.0)는 bias-only DiT의 fp32 / per-sample / hoist 경로까지 덮고, 이 저장소의 26개 프로덕션
 shape는 빈 캐시·CUTLASS 없음에서 컴파일 0건으로 돈다.
 
-2026-10-21: engine pin을 `miniworld-engine==2.3.4`로 올렸다. 커널은 2.3.3과 같고, wheel에 FoldForge가 쓰는 512폭 single attention 커널이 추가됐다.
-2026-10-21: engine pin을 `miniworld-engine==2.3.5`로 올렸다. 커널은 2.3.4와 같고, wheel에 fp32 master 가중치용 단방향 TriMul 학습 backward(`MASTER_FP32=1`, pdall이 쓰는 경로)가 추가됐다.
-2026-10-21: engine pin을 `miniworld-engine==2.3.6`으로 올렸다. H100에서 hidden이 pair 폭의 2배인 단방향 TriMul(템플릿 블록, 이 저장소의 템플릿 임베더 포함)이 PyTorch 대신 CUDA 커널로 돈다(추론·학습). ESMFold2 atom 블록(추론)도 추가됐다.
+2026-10-21: engine pin을 engine 2.3.4로 올렸다. 커널은 2.3.3과 같고, wheel에 FoldJet이 쓰는 512폭 single attention 커널이 추가됐다.
+2026-10-21: engine pin을 engine 2.3.5로 올렸다. 커널은 2.3.4와 같고, wheel에 fp32 master 가중치용 단방향 TriMul 학습 backward(`MASTER_FP32=1`, pdall이 쓰는 경로)가 추가됐다.
+2026-10-21: engine pin을 engine 2.3.6으로 올렸다. H100에서 hidden이 pair 폭의 2배인 단방향 TriMul(템플릿 블록, 이 저장소의 템플릿 임베더 포함)이 PyTorch 대신 CUDA 커널로 돈다(추론·학습). ESMFold2 atom 블록(추론)도 추가됐다.

@@ -39,7 +39,7 @@ for attempt in 1 2 3 4 5; do
     export WANDB_BASE_URL=https://api.forge.coreweave.com WANDB_ENTITY=team_gm WANDB_PROJECT=MiniWorld WANDB__SERVICE_WAIT=300
     export MW_SAMPLE_TIMING_DIR=/home/psk6950/MiniWorld-scratch/phase1b-v240/sample_timing_${SLURM_JOB_ID}; mkdir -p "$MW_SAMPLE_TIMING_DIR"
     export TRITON_CACHE_DIR="/tmp/triton_cache_${USER}_v240"; mkdir -p "$TRITON_CACHE_DIR"
-    export PYTHONPATH=/home/psk6950/MiniWorld/scripts:${PYTHONPATH:-}  # foldjet (formerly the libs/FoldForge submodule) comes from the pixi env
+    export PYTHONPATH=/home/psk6950/MiniWorld/scripts:${PYTHONPATH:-}  # foldjet comes from the pixi env
     export MW_WANDB_NEW_RUN=1
     torchrun --standalone --nproc_per_node=4 scripts/run_miniworld_distogram_train.py train \
       --config configs/miniworld/phase1b_distogram_medium_v240_local.yaml \

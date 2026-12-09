@@ -1,42 +1,16 @@
-"""CSV, shape-key and tiled F567 correctness contracts for the staged engine."""
+"""Shape-key and tiled F567 correctness contracts of the engine's Triton TriMul output kernel."""
 
 import itertools
 
 import pytest
 import torch
 import triton
-from foldjet_engine.autotune import configs
-from foldjet_engine.autotune.shape_key import token_key
+from foldjet_engine.kernels._shape_key import token_key
 from foldjet_engine.kernels.trimul_inproj.triton.output_fused import (
     _output_f567_kernel,
     output_f567_train,
     prune_output_configs,
 )
-
-OP = "trimul_output_f567_train_triton"
-
-
-def test_csv_owns_every_tiling_axis():
-    grid = configs.configs_for(OP)
-    # The packaged set is a bounded subset of the 3072-point grid (engine v2.1); it still spans every axis value.
-    assert grid
-    axes = {"BLOCK_M1", "BLOCK_N", "BLOCK_K", "GROUP_M"}
-    assert all(set(c.kwargs) == axes for c in grid)
-    assert {c.kwargs["BLOCK_K"] for c in grid} == {16, 32, 64, 128}
-    assert {c.num_warps for c in grid} == {1, 2, 4, 8}
-    assert {c.num_stages for c in grid} == {2, 3, 4}
-    assert len(
-        {(tuple(sorted(c.kwargs.items())), c.num_warps, c.num_stages) for c in grid}
-    ) == len(grid)
-    assert set(_output_f567_kernel.keys) == {
-        "shape_key",
-        "M",
-        "L",
-        "wp0",
-        "wp1",
-        "wg0",
-        "wg1",
-    }
 
 
 def test_independent_shape_axes_do_not_alias():

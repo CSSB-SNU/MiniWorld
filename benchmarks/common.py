@@ -7,7 +7,6 @@ process or between runs whose headers match.
 
 from __future__ import annotations
 
-import ast
 import collections
 import statistics
 import sys
@@ -26,20 +25,14 @@ def use_repo_paths() -> None:
 
 
 def apply_engine_settings(pairs: list[str]) -> None:
-    """Set ``foldjet_engine.settings`` fields from ``key=value`` strings (value read as a Python literal).
-
-    Raises ``TypeError`` for a field the installed engine does not have, so a switch that this engine predates is never silently
-    ignored.
-    """
-    if not pairs:
-        return
-    from foldjet_engine import settings
-
-    settings.configure(**{key: ast.literal_eval(value) for key, value in (pair.split("=", 1) for pair in pairs)})
+    """``--engine-setting key=value``: foldjet-engine has no process-wide settings (each module takes its own ``backend=``), so any
+    pair raises instead of being silently ignored."""
+    if pairs:
+        raise NotImplementedError(f"--engine-setting {pairs}: foldjet-engine has no settings object (engine 2.x only)")
 
 
 def header(tag: str) -> str:
-    """One line naming the card, the library versions and the engine settings that change a measurement."""
+    """One line naming the card and the library versions (the engine's included) that change a measurement."""
     import triton
 
     props = torch.cuda.get_device_properties(0)
@@ -51,14 +44,11 @@ def header(tag: str) -> str:
         "matmul_precision": torch.get_float32_matmul_precision(),
     }
     try:
-        from foldjet_engine import settings
+        from importlib.metadata import version
 
-        current = settings.current()
-        for name in ("b200_engine_triton", "swa_dit_fused", "swa_flash_saves_lse", "compile_wrap", "engine_backend"):
-            if hasattr(current, name):
-                fields[name] = getattr(current, name)
+        fields["foldjet_engine"] = version("foldjet-engine")
     except ImportError:
-        fields["engine"] = "not installed"
+        fields["foldjet_engine"] = "not installed"
     return f"HEADER [{tag}] " + ", ".join(f"{key}={value}" for key, value in fields.items())
 
 

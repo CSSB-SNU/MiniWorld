@@ -1,7 +1,6 @@
 """Sequence-local plus structure-nearest neighbor indices for the SWA atom attention.
 
-Moved from ``miniworld_engine.modules.swa_atom_attention.module`` (deleted in miniworld-engine 2.4.2 as dead code in the engine; MiniWorld's
-diffusion module is its only caller).
+Kept in MiniWorld (the engine has no SWA atom-attention module; MiniWorld's diffusion module is its only caller).
 """
 
 import torch

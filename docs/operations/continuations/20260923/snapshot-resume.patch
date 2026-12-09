@@ -4,7 +4,7 @@
              for name, p in raw_model.named_parameters():
                  p.copy_(param_snapshot[name].to(p.device, non_blocking=True))
          client.optimizer.load_state_dict(optimizer_state_snapshot)
-+        from miniworld_engine.integrations.optimizer import align_optimizer_state_layout_
++        from foldjet_engine.integrations.optimizer import align_optimizer_state_layout_
 +        align_optimizer_state_layout_(client.optimizer)
          _restore_rng_state(raw_model, rng_state)
          client.model.train(was_training)
@@ -72,7 +72,7 @@
      if ckpt:
          state_dict = torch.load(ckpt, map_location="cpu")
          client.load_state_dict(state_dict, strict=ckpt_strict)
-+        from miniworld_engine.integrations.optimizer import align_optimizer_state_layout_
++        from foldjet_engine.integrations.optimizer import align_optimizer_state_layout_
 +        client.logger.info("[engine2-resume] aligned Adam tensors=%d", align_optimizer_state_layout_(client.optimizer))
  
      # Memory-PROFILE mode (guarded, off by default). MW_MEM_PROFILE=1 registers forward

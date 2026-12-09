@@ -1,6 +1,6 @@
 # AdaLN alignment and long attention training memory
 
-> 이 문서의 `team_gm` / `libs/team-gm` 경로는 작성 시점의 위치다. team-gm은 2026-10-13에 MiniWorld와 miniworld-engine으로 흡수됐다. 현재 위치는 [docs/README.md](README.md#where-the-team-gm-code-went).
+> 이 문서의 `team_gm` / `libs/team-gm` 경로는 작성 시점의 위치다. team-gm은 2026-10-13에 MiniWorld와 foldjet-engine으로 흡수됐다. 현재 위치는 [docs/README.md](README.md#where-the-team-gm-code-went).
 
 ## AdaLN GEMM
 
@@ -203,7 +203,7 @@ Validation of the installed fix:
 Production tuning restarts as array `13174` over the six failing lengths.
 Job `13180`, dependent on that array, merges its complete shards and continues
 the normal incremental module plan plus **12 Triton driver kernels** on seven
-GPUs using `scripts/build_engine_triton_cache.py`. The 14 native driver kernels
+GPUs using `scripts/build_engine_triton_cache.py` (removed 2026-12-09: engine 2.x autotune only). The 14 native driver kernels
 are excluded. Its snapshot and eventual coverage/publication reports are under
 `runs/h100_triton_build_20260916/`.
 

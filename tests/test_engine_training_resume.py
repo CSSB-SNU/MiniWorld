@@ -1,8 +1,9 @@
-"""Engine 2 integration must retain Adam values when parameter strides change."""
+"""Resuming must retain Adam values when the engine changes parameter strides; the old fused-MSA switch is a logged no-op."""
+
+import logging
 
 import pytest
 import torch
-from foldjet_engine import settings
 
 from miniworld.training.engine_backend import (
     align_engine_optimizer_state,
@@ -32,11 +33,10 @@ def test_adam_resume_layout_preserves_values():
     assert torch.isfinite(q).all()
 
 
-def test_msa_disabled_is_explicit(monkeypatch):
-    monkeypatch.setattr(settings, "_ACTIVE", settings.current())  # restored at teardown
-    configure_fused_msa_train(False)
-    assert settings.current().pwa_train is False
-    assert settings.current().opm_train is False
-    configure_fused_msa_train(True)
-    assert settings.current().pwa_train is True
-    assert settings.current().opm_train is True
+def test_fused_msa_switch_is_a_logged_noop(caplog):
+    """foldjet-engine has no global fused-MSA switch: the OPM / PWA backend is the module's own; the option only warns."""
+    for enabled in (False, True):
+        caplog.clear()
+        with caplog.at_level(logging.WARNING, logger="miniworld.training.engine_backend"):
+            configure_fused_msa_train(enabled)
+        assert any("no global fused-MSA switch" in r.getMessage() for r in caplog.records)

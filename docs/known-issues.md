@@ -25,7 +25,7 @@ those wrong angles, and have adapted to them.
 
 **Workaround:** resume or evaluate those checkpoints with the engine setting `rope_angles_bf16_compat` on:
 `train.engine_settings={rope_angles_bf16_compat: true}` as a config override (or
-`miniworld_engine.settings.configure(rope_angles_bf16_compat=True)`). Models trained from scratch with the current engine
+`foldjet_engine.settings.configure(rope_angles_bf16_compat=True)`). Models trained from scratch with the current engine
 must leave it off. Mixing the two silently doubles the loss, so record which one a checkpoint needs next to it.
 
 ---
@@ -133,7 +133,7 @@ It is not shape-dependent: of six heavy buckets run identically with the cache o
 three died and three did not; with it off, all eight of the heaviest buckets -- up to
 21,303 atoms and 2,412 tokens -- passed at 5 seeds x 5 samples x 200 steps.
 
-**Cause:** `miniworld_engine`'s cute kernels keep module-level `_CACHE` dicts and pass
+**Cause:** `foldjet_engine`'s cute kernels keep module-level `_CACHE` dicts and pass
 `data_ptr()` of cached tensors (barrier storage, tmem buffers) into the kernel launch.
 `empty_cache()` returns those blocks to the driver while the cached pointer lives on.
 Sequential sampling survived it because the freed block was usually handed straight

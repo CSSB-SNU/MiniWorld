@@ -1,4 +1,4 @@
-"""``miniworld.layers.primitives.LayerNorm`` routes cuEquivariance to the PyTorch reference (moved from FoldForge's test_inference_backends)."""
+"""``miniworld.layers.primitives.LayerNorm`` routes cuEquivariance to the PyTorch reference."""
 
 import copy
 

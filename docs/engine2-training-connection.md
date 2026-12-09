@@ -1,6 +1,8 @@
 # Engine 2 연결 및 별도 학습 프로파일
 
-> 이 문서의 `team_gm` / `libs/team-gm` 경로는 작성 시점의 위치다. team-gm은 2026-10-13에 MiniWorld와 miniworld-engine으로 흡수됐다. 현재 위치는 [docs/README.md](README.md#where-the-team-gm-code-went).
+> 이 문서의 `team_gm` / `libs/team-gm` 경로는 작성 시점의 위치다. team-gm은 2026-10-13에 MiniWorld와 foldjet-engine으로 흡수됐다. 현재 위치는 [docs/README.md](README.md#where-the-team-gm-code-went).
+>
+> 2026-12-09: 아래의 `scripts/with_engine2.sh`(엔진 2.0 소스 checkout을 `PYTHONPATH`에 앞세우던 래퍼)는 지웠다. 엔진 2.x 전용이라 foldjet-engine과 함께 쓸 수 없다. Adam stride 검증 테스트는 `tests/test_engine_training_resume.py`다.
 
 2026-09-23 사용자 요청으로 기존 잡 `13228`을 epoch467 / step46700 체크포인트에서 종료하고, 같은 W&B run과 로그 경로를 유지하는 Engine2 재개 잡 `16681`을 제출했습니다. 아래 프로파일 기록의 “13228 유지”는 전환 전 상태입니다. 기존 스냅샷은 수정하지 않았습니다.
 
@@ -15,12 +17,12 @@ scripts/with_engine2.sh .pixi/envs/cu128/bin/python \
   train.engine_backend=auto
 ```
 
-이 문서의 명령은 별도의 새 학습을 시작하는 예시이며 자동 실행하지 않았습니다. 실제 시작 시 고유한 run directory를 사용해야 합니다. `MINIWORLD_ENGINE2_ROOT`로 선택할 엔진의 Python package 부모 경로를 지정할 수도 있습니다.
+이 문서의 명령은 별도의 새 학습을 시작하는 예시이며 자동 실행하지 않았습니다. 실제 시작 시 고유한 run directory를 사용해야 합니다.
 
 - Phase1 체크포인트 재개 시 Adam 상태의 stride를 새 TriMul 파라미터와 일치시킵니다. 값은 그대로 보존합니다.
 - `fused_msa_train=false`는 Engine 2에서도 꺼지도록 환경변수에 명시적으로 `0`을 설정합니다.
 - 현재 학습 구성의 `fused_msa_train=true`는 유지합니다.
-- 모델/optimizer 상태 검증과 MSA flag 검증: `tests/test_engine2_training_resume.py`.
+- 모델/optimizer 상태 검증과 MSA flag 검증: `tests/test_engine_training_resume.py`(당시 이름 `test_engine2_training_resume.py`).
 
 ## 프로파일 범위
 

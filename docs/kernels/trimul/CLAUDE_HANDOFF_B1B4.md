@@ -38,7 +38,7 @@ S = runs/anthropic_ln_equal_saves_20260919
 7. `P/measure_sol_final.py`, `P/check_experiment.py`, `P/sol_prefetch_audit.sh`.
 8. `E/third_party/anthropic/upstream/common/opt_core/opt_core/kernels/trimul/native/pkg/v5/csrc/`의 CUDA primitives.
 
-실제 이번 작업에 사용한 엔진은 위 **E checkout**이다. `/home/psk6950/miniworld-engine` 등의 다른 checkout과 혼동하지 말 것.
+실제 이번 작업에 사용한 엔진은 위 **E checkout**이다. `/home/psk6950/foldjet-engine` 등의 다른 checkout과 혼동하지 말 것.
 기존 변경과 다른 작업자의 파일을 먼저 확인하고 보존해줘.
 
 원래 작업 지시서:

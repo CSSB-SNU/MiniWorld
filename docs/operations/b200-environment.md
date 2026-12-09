@@ -1,15 +1,15 @@
 # B200 환경과 실행 절차
 
 두 노드(노드 1 `b200`, 노드 2 `b200_2`, 노드 2는 GPU 8장)는 같은 Lustre와 같은 `$W`(`/NHNHOME/WORKSPACE/26mohw002_A/psk6950`)를
-공유한다. `$W/MiniWorld`, `$W/miniworld-engine`은 공유 체크아웃이므로 브랜치를 전환하지 않는다(빨리감기만).
+공유한다. `$W/MiniWorld`, `$W/miniworld-engine`(foldjet-engine 체크아웃, 디렉터리 이름은 그대로)은 공유 체크아웃이므로 브랜치를 전환하지 않는다(빨리감기만).
 
 ## 환경
 
 - `source $W/pixi_env.sh`가 캐시 경로(`XDG_CACHE_HOME`, `TRITON_CACHE_DIR`, `TORCHINDUCTOR_CACHE_DIR`, `TMPDIR`)를 정한다.
   `/tmp`는 noexec라 inductor·Triton 공유 객체를 올리지 못하므로 캐시는 `$W` 아래에 둔다.
 - 실행 환경은 `$W/mwenv`(Python 3.10, torch 2.13.0+cu129)다. GitHub로 나가지 못하므로 엔진 핀을 받지 않고 로컬 체크아웃을 쓴다.
-  `miniworld`은 `$W/MiniWorld`, `miniworld-engine`은 `$W/miniworld-engine/src`를 가리키는 editable 설치다
-  (`site-packages/__editable__.miniworld_engine-2.2.0.pth`).
+  `miniworld`은 `$W/MiniWorld`, `foldjet-engine`은 `$W/miniworld-engine/src`를 가리키는 editable 설치다
+  (`site-packages/__editable__.miniworld_engine-2.2.0.pth`, 엔진 2.2.0 당시 설치 파일 이름).
 - `pixi run --frozen --manifest-path $W/mwenv/pixi.toml python ...`로 실행한다. `--frozen`이 아니면 pixi가 락을 다시 풀고,
   매니페스트에서 요구하지 않는 패키지를 환경에서 **지운다**.
 - FlashAttention-4는 락에 넣지 않고 수동으로 설치한다(프리릴리스 CuTeDSL 휠):
@@ -52,5 +52,5 @@ sbatch -p cpu -c 4 --mem=12G -t 60 --wrap "cd <작업 디렉터리> && pixi lock
 
 ## 환경변수
 
-커널·통합 스위치는 환경변수가 아니라 `miniworld_engine.settings`의 필드이고, 학습 스크립트의 옵션은 `train.*`이다
+커널·통합 스위치는 환경변수가 아니다(foldjet-engine에는 settings 객체가 없고 백엔드는 모듈마다 `backend=`로 정한다). 학습 스크립트의 옵션은 `train.*`이다
 ([docs/README.md](../README.md#configuration-instead-of-environment-variables)).

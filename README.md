@@ -12,10 +12,9 @@
 
 ## Install
 
-MiniWorld imports `foldjet.diffusion` (the diffusion processes, solvers and their geometry) from [FoldJet](https://github.com/CSSB-SNU/foldjet)
-(formerly FoldForge, which was a git submodule at `libs/FoldForge`), a git dependency pinned to a FoldJet commit in
-[pyproject.toml](pyproject.toml). There are no submodules, and no AlphaFold 3 code or dependency (the non-commercial `foldforge-af3-data`
-is gone):
+MiniWorld imports `foldjet.diffusion` (the diffusion processes, solvers and their geometry) from [FoldJet](https://github.com/CSSB-SNU/foldjet),
+a git dependency pinned to a FoldJet commit in
+[pyproject.toml](pyproject.toml). There are no submodules, and no AlphaFold 3 code or dependency:
 
 ```bash
 git clone https://github.com/CSSB-SNU/MiniWorld.git
@@ -28,7 +27,7 @@ trained checkpoints are not part of either repository.
 
 ## Development
 
-MiniWorld depends on `foldjet-engine` (formerly `miniworld-engine`) directly; the training loop, EMA, diffusion, blocks and layers that used to live in
+MiniWorld depends on `foldjet-engine` directly; the training loop, EMA, diffusion, blocks and layers that used to live in
 team-gm are part of this package (`miniworld.training`, `miniworld.diffusion`, `miniworld.modules`, `miniworld.utils`).
 
 ```bash
@@ -55,7 +54,7 @@ configuration names, crop sizes, checkpoint handoffs, and version variants.
 ## Engine setup
 
 **Kernel development (2026-09-27):** Our H100 inference and training kernels are
-developed in foldjet-engine (formerly miniworld-engine). The [repository map](docs/repositories.md) identifies
+developed in foldjet-engine. The [repository map](docs/repositories.md) identifies
 the current development worktrees, installed research runtime, and remaining
 validation work. Upstream attribution and the earlier development direction are
 recorded in [the historical kernel report](docs/kernels/KERNEL_PROGRESS.md#개발-방향-전환--anthropic의-추론-최적화를-계승).
@@ -88,7 +87,7 @@ beta, and a later beta returns more. Do not upgrade it by hand. On the B200 boxe
 Run `engine-setup` again after reinstalling the engine dependency. It verifies the installed engine version against the pin
 and the required files, and says per architecture whether the kernels ship in the wheel or still have to be prebuilt.
 
-**Kernels the wheels do not carry still compile on first use.** Since foldjet-engine 1.0.0 (= miniworld-engine 3.0.12) the B200
+**Kernels the wheels do not carry still compile on first use.** Since foldjet-engine 1.0.0 the B200
 (sm_100) kernels ship prebuilt too. The opt-in kernels outside the
 wheels (the fused SWA atom DiT) need the CUTLASS headers: `pixi run -e cu128 setup-cutlass` clones
 CUTLASS v4.2.1 into ./.cutlass once and the environment sets CUTLASS_PATH to it.
@@ -98,7 +97,7 @@ python scripts/prebuild_engine.py --jobs 8                # B200 node
 pixi run -e cu128 engine-prebuild --verify-only           # only check that nothing would compile
 ```
 
-The kernels built locally land in the environment's own cache (`~/.cache/foldjet_engine_jit/py312-<env hash>`; an existing `miniworld_engine_jit` is used while the new directory does not exist). Shapes,
+The kernels built locally land in the environment's own cache (`~/.cache/foldjet_engine_jit/py312-<env hash>`; an existing cache under the engine's pre-1.0.0 directory name `miniworld_engine_jit` is used while the new directory does not exist). Shapes,
 timings and what is not covered: [docs/operations/engine-prebuild.md](docs/operations/engine-prebuild.md).
 
 MathDx and the other kernel prerequisites are listed in the

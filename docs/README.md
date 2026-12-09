@@ -20,8 +20,8 @@ Related checks and commands: `bash scripts/check.sh` (lint, format, type check) 
 
 ## Where the team-gm code went
 
-team-gm no longer exists as a dependency. MiniWorld depends on foldjet-engine (formerly miniworld-engine) and on FoldJet (formerly
-FoldForge) for `foldjet.diffusion`.
+team-gm no longer exists as a dependency. MiniWorld depends on foldjet-engine and on FoldJet
+for `foldjet.diffusion`.
 
 | Was (`team_gm.*`) | Is now |
 |---|---|
@@ -31,15 +31,15 @@ FoldForge) for `foldjet.diffusion`.
 | `modules.blocks`, `modules.layers`, `modules.primitives`, `modules.exceptions`, `modules.tensor_layout` | `miniworld.blocks` (incl. the Pairformer), `miniworld.layers`, `miniworld.layers.primitives`, `miniworld.layers.implementation`, `foldjet.diffusion.tensor_layout` |
 | `utils.se3`, `utils.align`, `utils.transform` | `foldjet.diffusion.geometry.{alignment,se3,kabsch}` |
 | `utils.script_utils` | `miniworld.utils.script_utils` |
-| `typing.typecheck` | `miniworld_engine.utils.typecheck` (engine 2.x; gone since miniworld-engine 3.x) |
+| `typing.typecheck` | `foldjet_engine.utils.typecheck` (engine 2.x; gone since engine 3.x) |
 
 Parameter names are unchanged, so checkpoints written by team-gm-based versions load as before. Documents below that
 link into `libs/team-gm/...` describe the code as it was when they were written.
 
 ## Configuration instead of environment variables
 
-Engine 2.x had its kernel and integration switches as fields of `miniworld_engine.settings.Settings` (`train.engine_settings`);
-foldjet-engine (since miniworld-engine 3.x) has no settings object: the backend is the per-module `backend=` string MiniWorld
+Engine 2.x had its kernel and integration switches as fields of `foldjet_engine.settings.Settings` (`train.engine_settings`);
+foldjet-engine (since engine 3.x) has no settings object: the backend is the per-module `backend=` string MiniWorld
 derives from `implementation`. The run options of the training scripts are `train.*`
 fields (`configs/run_options.py`). Variables that are still read from the environment are the ones an external payload or
 tool reads (`CUDA_*`, `XDG_CACHE_HOME`, `OPT_CORE_DIR`, `TRIMUL_NATIVE_BUILD_DIR`, ...) and the ones that have to reach child

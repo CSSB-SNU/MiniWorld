@@ -8,7 +8,7 @@ import torch
 
 
 def test_shape_key_checksum_keeps_cache_keys_and_fullgraph():
-    from foldjet_engine.autotune.shape_key import pack
+    from foldjet_engine.kernels._shape_key import pack
 
     def f(x):
         return x + pack(128, H=4, HEAD_DIM=32) - pack(128, D=64)
@@ -27,26 +27,23 @@ def test_shape_key_checksum_keeps_cache_keys_and_fullgraph():
 @pytest.mark.parametrize("width,cond_width", [(128, 128), (768, 384)])
 @pytest.mark.parametrize("training", [False, True])
 def test_conditioned_transition_amp_master_weights(width, cond_width, training):
-    from foldjet_engine.modules.conditioned_transition.module import (
-        ConditionedTransition,
-    )
-    from foldjet_engine.modules.dispatch import KernelBackend
+    from foldjet_engine.modules import ConditionedTransition
 
     torch.manual_seed(10)
-    fused = ConditionedTransition(width, cond_width, implementation="miniworld").cuda()
+    fused = ConditionedTransition(width, cond_width, backend="triton").cuda()
     with torch.no_grad():
         fused.squeeze.weight.normal_(std=0.02)
         fused.ada_ln_in.to_scale.weight.normal_(std=0.02)
         fused.ada_ln_in.to_bias.weight.normal_(std=0.02)
     reference = copy.deepcopy(fused)
-    reference._backend = KernelBackend.PYTORCH
-    reference.ada_ln_in._backend = KernelBackend.PYTORCH
+    reference.set_backend("pytorch")  # the AdaLN follows (ConditionedTransition.set_backend)
     fused.train(training)
     reference.train(training)
     x = torch.randn(
         1, 1, 128, width, device="cuda", dtype=torch.bfloat16, requires_grad=training
     )
-    cond = torch.randn(1, 1, 128, cond_width, device="cuda", requires_grad=training)
+    # the Triton tail takes one activation dtype (x and cond both bf16); the parameters stay fp32 masters
+    cond = torch.randn(1, 1, 128, cond_width, device="cuda", dtype=torch.bfloat16, requires_grad=training)
     xr, cr = (
         x.detach().clone().requires_grad_(training),
         cond.detach().clone().requires_grad_(training),
@@ -77,13 +74,13 @@ def test_conditioned_transition_amp_master_weights(width, cond_width, training):
 
 @pytest.mark.skipif(not torch.cuda.is_available(), reason="CUDA required")
 def test_native_transition_fullgraph_and_replay():
-    from foldjet_engine.modules.transition.module import Transition
+    from foldjet_engine.modules import Transition
 
     if torch.cuda.get_device_capability()[0] != 9:
         pytest.skip("Hopper CUDA b2b path")
     torch.manual_seed(9)
     model = (
-        Transition(128, implementation="miniworld").cuda().eval().requires_grad_(False)
+        Transition(128, backend="cuda").cuda().eval().requires_grad_(False)
     )
     with torch.no_grad():
         model.squeeze.weight.normal_(std=0.01)

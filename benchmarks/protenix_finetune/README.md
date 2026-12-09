@@ -1,6 +1,6 @@
 # protenix_finetune
 
-Protenix v1 파인튜닝 한 스텝을 foldjet-engine(예전 miniworld-engine)의 B200 커널로 돌리고, 스텝 전체(순전파, Protenix 손실, 역전파, clip·Adam·EMA)를
+Protenix v1 파인튜닝 한 스텝을 foldjet-engine의 B200 커널로 돌리고, 스텝 전체(순전파, Protenix 손실, 역전파, clip·Adam·EMA)를
 CUDA 그래프 하나로 재는 하네스다. MiniWorld 모델이 아니라 외부 모델로 엔진 연결과 그래프 안전성을 검증하려고 만들었다.
 측정 결과와 해석은 `docs/protenix-finetune-b200.md`에 있다.
 

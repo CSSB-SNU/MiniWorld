@@ -23,6 +23,6 @@ class RunOptions(BaseModel):
     resume_run_subdir: str | None = None
     """Continue the run in this sub-directory (the run / log identity is preserved); needs ``--ckpt``."""
     adaln_fwd: str = ""
-    """Forward mode of the Triton AdaLN training kernel (``cublas`` routes its GEMM to cuBLAS); empty keeps the engine's choice."""
+    """Engine 2.x forward mode of the Triton AdaLN training kernel; foldjet-engine has none, so a non-empty value raises."""
     engine_settings: dict[str, Any] = Field(default_factory=dict)
-    """Fields of ``foldjet_engine.settings.Settings`` applied before the model is built."""
+    """Engine 2.x ``settings`` fields; foldjet-engine has no settings object, so a non-empty value raises (``apply_run_options``)."""

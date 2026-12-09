@@ -60,7 +60,7 @@ python docs/graphical-abstract/render.py
 ```
 
 그림은 `evidence.json`만 있으면 생성된다. 원본 기록에서 bundle을 새로 수집할 때는
-`python docs/graphical-abstract/collect_evidence.py --engine /path/to/miniworld-engine`을 먼저 실행한다.
+`python docs/graphical-abstract/collect_evidence.py --engine /path/to/foldjet-engine`을 먼저 실행한다.
 원본 run 디렉터리는 이 저장소의 ignored artifact일 수 있다. HTML은 JSON을 내장하여
 file://로 열어도 별도 서버나 network fetch 없이 동작한다.
 

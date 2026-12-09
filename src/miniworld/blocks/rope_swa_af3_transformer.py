@@ -156,7 +156,7 @@ class RoPESWAAttentionAF3(nn.Module):
             # engine 3.x removed ``swa_atom_attention.flash_window_seqused`` (the FlashAttention varlen window core of this
             # block_style="af3" flavor); the dense band is the only core left and is O(S^2): refuse instead of silently using it on CUDA.
             raise NotImplementedError(
-                "block_style=\"af3\" SWA attention on CUDA: the FlashAttention window core was removed with foldjet-engine (miniworld-engine 3.x); "
+                "block_style=\"af3\" SWA attention on CUDA: the FlashAttention window core was removed with foldjet-engine; "
                 "use implementation=pytorch (dense band, O(S^2)) or block_style=\"esmfold2\" (the engine AtomDiTMiniWorld)"
             )
 

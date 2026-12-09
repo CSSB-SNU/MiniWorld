@@ -11,6 +11,7 @@ from lightning.fabric.wrappers import _FabricDataLoader
 from typing_extensions import Self
 
 from .callbacks import Callback
+from .checkpoint_compat import normalize_checkpoint_config
 
 if TYPE_CHECKING:
     from collections.abc import Generator
@@ -415,7 +416,7 @@ class BaseClient(ABC):
 
         """
         state_dict = torch.load(filepath, map_location="cpu")
-        config = cls.Config.model_validate(state_dict["config"])
+        config = cls.Config.model_validate(normalize_checkpoint_config(state_dict["config"]))
         client = cls(config, **extra_kwargs)
         client.load_state_dict(state_dict, model_only=True)
         return client

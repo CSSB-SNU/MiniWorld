@@ -1,6 +1,6 @@
 # benchmarks
 
-MiniWorld 모델 단위의 속도·정확도 측정이다. 엔진 커널의 공식 측정은 `foldjet-engine`(예전 `miniworld-engine`)의 `benchmarks/`가 맡고, 여기는 커널이
+MiniWorld 모델 단위의 속도·정확도 측정이다. 엔진 커널의 공식 측정은 `foldjet-engine`의 `benchmarks/`가 맡고, 여기는 커널이
 모델 안에서 어떻게 이어지는지(임베더, 템플릿, phase 2 학습 스텝)를 잰다. 예외가 `engine_ops/`다(아래). 어느 GPU에서든 같은 명령으로 돌고, 어디가 느린지
 GPU별로 비교하는 용도다.
 
@@ -9,9 +9,8 @@ GPU별로 비교하는 용도다.
 - **학습이 실제로 도는 경로를 잰다.** `torch.compile(dynamic=False)`로 컴파일한 모듈, 학습이 쓰는 dtype(bf16 모듈)과 matmul 정밀도
   (`medium`), 정상 상태, CUDA 그래프 한 번의 replay. 컴파일하지 않은 PyTorch는 발사 병목이라 기준으로 쓰지 않는다.
 - **비교는 한 프로세스 안, 또는 머리줄이 같은 실행끼리만.** 같은 코드도 프로세스마다 ±3% 흔들린다(전력 상한, 메모리 배치).
-  각 스크립트는 첫 줄에 `HEADER [...]`로 카드, torch/triton 버전, 엔진 설정을 찍는다.
-- **엔진이 모르는 설정은 오류다.** `--engine-setting KEY=VALUE`는 `miniworld_engine.settings`에 없는 필드면 `TypeError`로 멈춘다.
-  엔진이 그 스위치를 가지기 전의 결과를 새 스위치의 결과로 오해하지 않기 위해서다.
+  각 스크립트는 첫 줄에 `HEADER [...]`로 카드, torch/triton 버전, foldjet-engine 버전을 찍는다.
+- **엔진 설정 옵션은 오류다.** foldjet-engine에는 settings 객체가 없으므로 `--engine-setting KEY=VALUE`를 주면 `NotImplementedError`로 멈춘다(엔진 2.x 전용 옵션).
 - **측정 결과는 여기 두지 않는다.** 표와 해석은 `docs/`에 적는다(예: `docs/phase2-b200-training-speed.md`). 스크립트의 docstring에는
   기준값 한 줄만 남긴다.
 

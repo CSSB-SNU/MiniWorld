@@ -14,7 +14,7 @@
 set -uo pipefail
 cd /home/psk6950/MiniWorld
 GT=/home/psk6950/data/foldbench_v240eval/ground_truth
-P=/home/psk6950/miniworld-engine/foldbench_cifs
+P=/home/psk6950/foldjet-engine/foldbench_cifs
 N=/home/psk6950/MiniWorld/runs/foldbench
 CONDA_OVERRIDE_CUDA=12.8 pixi run --frozen -e cu128 python scripts/analysis/x0hat_bonds/cif_geometry.py \
   "8oxk_GT=$GT/8oxk-assembly1.cif" \

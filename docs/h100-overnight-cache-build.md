@@ -1,6 +1,6 @@
 # H100 overnight cache build — 2026-09-15
 
-> 이 문서의 `team_gm` / `libs/team-gm` 경로는 작성 시점의 위치다. team-gm은 2026-10-13에 MiniWorld와 miniworld-engine으로 흡수됐다. 현재 위치는 [docs/README.md](README.md#where-the-team-gm-code-went).
+> 이 문서의 `team_gm` / `libs/team-gm` 경로는 작성 시점의 위치다. team-gm은 2026-10-13에 MiniWorld와 foldjet-engine으로 흡수됐다. 현재 위치는 [docs/README.md](README.md#where-the-team-gm-code-went).
 
 ## Applied before the build
 
@@ -59,11 +59,11 @@ module preflight completed with `ALL MODULE PREFLIGHT: []`. Restart job
 - Slurm job **13096**, `mw-h100-cache`, node02.
 - **7 H100 80GB GPUs**, 112 CPUs, 768 GiB requested memory, 24-hour limit.
 - Started at 2026-09-15T12:24:07.309019+00:00 after job 13095 succeeded.
-- Command: `python -m miniworld_engine.cli build all --gpus all`, default
+- Command: `python -m foldjet_engine.cli build all --gpus all`, default
   incremental/resume mode; 12 compile workers per unit, one unit per GPU,
   two-hour per-unit timeout, compiled Triton cache retained.
 - Exact script: `scripts/submit_h100_cache_build.sbatch`.
-- Source snapshot: `runs/h100_build_20260915_retry1/package/miniworld_engine`.
+- Source snapshot: `runs/h100_build_20260915_retry1/package/foldjet_engine`.
 - Native source identity:
   `9994de3e8563aab036f7b099478cd0f428f8d80359c9cf8bfaf9cac0c2845363`.
 
@@ -83,7 +83,7 @@ All paths below are relative to `runs/h100_build_20260915_retry1/`:
 | `job_started.json` | Confirmed allocated devices and source identity |
 | `shards/` | Per-unit logs, measurements, completion markers and resume data |
 | `plans/` | Source-specific SM90 derivation and its verification evidence |
-| `package/miniworld_engine/autotune/data/` | Merged measured cache in the snapshot |
+| `package/foldjet_engine/autotune/data/` | Merged measured cache in the snapshot |
 | `publication.json` | Created after the CLI exits; publication result and complete/partial state |
 | `job_exit.json` | Written by the job exit trap with exit code and finish time |
 | `baseline_data/` | Original H100 files for concurrent-edit checks and reproducible diffs |

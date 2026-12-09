@@ -75,7 +75,7 @@ class MiniMSAModuleBlock(nn.Module):
     ) -> None:
         super().__init__()
         self.last_block = last_block
-        # The engine owns dispatch (MINIWORLD=auto; LN folded into the kernel) and the
+        # The engine owns dispatch (each module's backend=; LN folded into the kernel) and the
         # residuals: OPM applies `residual=pair`, MSAPWA owns residual + MSA dropout,
         # trimul/Transition own their self-residuals.
         eng = _to_engine_impl(implementation)

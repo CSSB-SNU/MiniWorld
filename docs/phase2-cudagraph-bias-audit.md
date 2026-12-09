@@ -118,7 +118,7 @@ The optional single-track AttentionPairBias has no implementation selector or
 optimized attention dispatch in this installed engine version.
 
 Other plain LayerNorms remain, including token DiT's `ln_pair` and the standalone
-conditioning/encoder/decoder norms. Importing a class from miniworld-engine does
+conditioning/encoder/decoder norms. Importing a class from foldjet-engine does
 not mean every operation inside it uses a custom kernel. The original six
 regression tests and frozen-trunk timing were not exhaustive integration proof.
 
@@ -162,7 +162,7 @@ exported custom-op events directly; job 12974 completed both forward and backwar
 
 1. **Wheel import layout:** the CuTe loader walked upwards looking for a `src`
    directory, reaching `/` from an installed wheel. It now anchors on the
-   `miniworld_engine` package directory. The source checkout has the same layout
+   `foldjet_engine` package directory. The source checkout has the same layout
    relative to that package.
 2. **Missing cuBLASDx location:** the diagnostic submission now supplies and
    checks the existing MathDx installation. It invokes the existing environment

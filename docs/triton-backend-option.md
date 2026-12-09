@@ -1,6 +1,6 @@
 # 학습에서 엔진 Triton 경로 고정
 
-> 이 문서의 `team_gm` / `libs/team-gm` 경로는 작성 시점의 위치다. team-gm은 2026-10-13에 MiniWorld와 miniworld-engine으로 흡수됐다. 현재 위치는 [docs/README.md](README.md#where-the-team-gm-code-went).
+> 이 문서의 `team_gm` / `libs/team-gm` 경로는 작성 시점의 위치다. team-gm은 2026-10-13에 MiniWorld와 foldjet-engine으로 흡수됐다. 현재 위치는 [docs/README.md](README.md#where-the-team-gm-code-went).
 
 학습 명령 끝에 다음 override를 추가한다.
 
@@ -54,7 +54,7 @@ PyTorch를 명시한 모듈은 PyTorch를 유지한다. Strict 정책과 충돌�
   생성하는 코드는 기존 경로를 사용한다. 모든 GPU launch가 Triton이라는 뜻은 아니다.
 - 정책은 엔진 settings의 **프로세스 단위 상태**다. 실행 도중 또는 기존 모델/graph가
   살아 있는 상태에서 전환하지 않는다. `auto`와 `triton` 실험은 별도 프로세스로 실행한다.
-- `miniworld_engine` 모델 구성은 그대로 둔다. `model.shared.implementation=triton`은
+- `foldjet_engine` 모델 구성은 그대로 둔다. `model.shared.implementation=triton`은
   이 옵션의 사용법이 아니다.
 
 ## 설치 및 검증

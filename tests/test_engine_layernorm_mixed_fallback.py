@@ -1,8 +1,10 @@
-"""FP32 norm weights with a low-precision input also work without norm bias."""
+"""FP32 norm weights with a low-precision input also work without norm bias (MiniWorld's LayerNorm on the engine backend)."""
 
 import pytest
 import torch
-from foldjet_engine.modules.primitives import LayerNorm
+
+from miniworld.layers.implementation import ImplementationType
+from miniworld.layers.primitives import LayerNorm
 
 pytestmark = pytest.mark.skipif(not torch.cuda.is_available(), reason="CUDA required")
 
@@ -11,7 +13,7 @@ pytestmark = pytest.mark.skipif(not torch.cuda.is_available(), reason="CUDA requ
 @pytest.mark.parametrize("bias", [False, True])
 def test_mixed_norm_affine_fallback(dtype, bias):
     torch.manual_seed(640)
-    norm = LayerNorm(16, bias=bias, implementation="miniworld").cuda().to(dtype)
+    norm = LayerNorm(16, bias=bias, implementation=ImplementationType.FOLDJET_ENGINE).cuda().to(dtype)
     reference = torch.nn.LayerNorm(16, bias=bias).cuda().float()
     reference.load_state_dict(norm.state_dict())
     assert norm.weight.dtype == torch.float32

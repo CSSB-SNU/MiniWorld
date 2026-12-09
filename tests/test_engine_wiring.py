@@ -51,10 +51,10 @@ def test_condition_loop_fullgraph_preserves_last_recycle_grad(recycles, grad_ena
 @pytest.mark.parametrize("kind", ["opm", "pwa", "pair_cond", "single_cond"])
 @pytest.mark.parametrize("training", [False, True])
 def test_connected_paths_amp(kind, training):
-    from miniworld.layers.implementation import ImplementationType
-    from foldjet_engine.modules.dispatch import KernelBackend, resolve_layernorm
+    from foldjet_engine.modules import BackendModule
 
     from miniworld.configs.models import SharedConfig
+    from miniworld.layers.implementation import ImplementationType
     from miniworld.modules.diffusion_module import DiffusionConditioning
     from miniworld.modules.mini_msa_module import MiniMSAModuleBlock
 
@@ -71,15 +71,9 @@ def test_connected_paths_amp(kind, training):
             if kind == "opm"
             else block.msa_pair_weighted_averaging
         )
-        # The norms took the engine's known-best LayerNorm backend (a B200 runs it as PyTorch ops that torch.compile
-        # fuses, every other card the engine kernel): not the PyTorch reference where the engine has a kernel.
-        norm_backend = resolve_layernorm("miniworld")
-        assert module.ln_msa._backend == norm_backend
-        if kind == "pwa":
-            assert module.ln_pair._backend == norm_backend
-        shapes = [(1, 32, 64, 64)]
-        if kind == "pwa":
-            shapes.append((1, 64, 64, 128))
+        assert module.backend == "cuda"
+        # the CUDA PWA takes L a multiple of 128
+        shapes = [(1, 32, 64, 64)] if kind == "opm" else [(1, 32, 128, 64), (1, 128, 128, 128)]
     else:
         cond = DiffusionConditioning(
             SharedConfig(implementation=ImplementationType.FOLDJET_ENGINE),
@@ -92,7 +86,7 @@ def test_connected_paths_amp(kind, training):
         )
         # DiffusionModel keeps the trainable diffusion module in FP32.
         module.float()
-        assert module._backend != KernelBackend.PYTORCH
+        assert module.backend != "pytorch"
         shapes = [(1, 64, 64, 128)] if kind == "pair_cond" else [(1, 1, 64, 384)]
     module = module.cuda().train(training)
     parameter_dtypes = [p.dtype for p in module.parameters()]
@@ -103,8 +97,8 @@ def test_connected_paths_amp(kind, training):
                 p.normal_(std=0.02)
     reference = copy.deepcopy(module)
     for child in reference.modules():
-        if hasattr(child, "_backend"):
-            child._backend = KernelBackend.PYTORCH
+        if isinstance(child, BackendModule):
+            child.set_backend("pytorch")
     inputs = [
         torch.randn(s, device="cuda", dtype=torch.bfloat16, requires_grad=training)
         for s in shapes

@@ -759,7 +759,7 @@ def train(  # noqa: PLR0912, PLR0915
     # prebuilt cache. (capture.install patches _bench too — harmless overhead, never flushed.)
     _compile_timeout = cfg.train.compile_timeout
     if _capture_cache or _compile_timeout:
-        raise NotImplementedError("foldjet_engine.autotune (Triton autotune capture / compile-timeout guard) does not exist in foldjet-engine (miniworld-engine 3.x)")
+        raise NotImplementedError("foldjet_engine.autotune (Triton autotune capture / compile-timeout guard) does not exist in foldjet-engine")
 
         capture.install()
         client.logger.info(
@@ -771,7 +771,7 @@ def train(  # noqa: PLR0912, PLR0915
         _warmup_bucket_shapes(client, cfg)
 
     if _capture_cache:
-        raise NotImplementedError("foldjet_engine.autotune (Triton autotune capture / compile-timeout guard) does not exist in foldjet-engine (miniworld-engine 3.x)")
+        raise NotImplementedError("foldjet_engine.autotune (Triton autotune capture / compile-timeout guard) does not exist in foldjet-engine")
 
         capture.flush(top_k=5)
         client.logger.info(

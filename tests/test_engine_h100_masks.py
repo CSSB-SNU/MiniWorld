@@ -2,8 +2,7 @@
 
 import pytest
 import torch
-from foldjet_engine.modules.exceptions import ImplementationType
-from foldjet_engine.modules.triangle_multiplication import (
+from foldjet_engine.modules import (
     BidirectionalTriangleMultiplication,
     TriangleMultiplication,
 )
@@ -25,12 +24,12 @@ def models(kind):
     )
     options = {} if kind == "bidir" else {"outgoing": kind == "outgoing"}
     ref = (
-        cls(128, p_drop=0, implementation=ImplementationType.PYTORCH, **options)
+        cls(128, p_drop=0, backend="pytorch", **options)
         .cuda()
         .float()
     )
     actual = (
-        cls(128, p_drop=0, implementation=ImplementationType.MINIWORLD, **options)
+        cls(128, p_drop=0, backend="cuda", **options)
         .cuda()
         .to(torch.bfloat16)
     )
@@ -116,8 +115,8 @@ def test_inference_fused_mask_preserves_reference(kind, length, mask_kind):
 
 @pytest.mark.parametrize("kind", ["outgoing", "incoming", "bidir"])
 @pytest.mark.parametrize("training", [False, True])
-def test_hopper_mask_keeps_output_gate_and_custom_eps(kind, training):
-    """A nonzero output-LN bias exposes masking the gate input by mistake."""
+def test_hopper_mask_keeps_output_gate(kind, training):
+    """A nonzero output-LN bias exposes masking the gate input by mistake. (The H100 TriMul serves eps 1e-5 only, so the norms keep it.)"""
     if torch.cuda.get_device_capability()[0] != 9:
         pytest.skip("Hopper qualification")
     torch.manual_seed(710)
@@ -125,9 +124,6 @@ def test_hopper_mask_keeps_output_gate_and_custom_eps(kind, training):
     actual.train(training)
     ref.train(training)
     with torch.no_grad():
-        for model in (actual, ref):
-            model.ln_pair.eps = 0.03
-            model.ln_out.eps = 0.07
         actual.ln_pair.bias.fill_(0.2)
         actual.ln_out.bias.fill_(0.4)
     ref.load_state_dict(actual.state_dict())

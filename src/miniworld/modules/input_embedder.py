@@ -367,7 +367,7 @@ class InputFeatureEmbedder(nn.Module):
     def _fused_token_pair_init(self, token_left, token_right, scheme, structure):
         """Always ``None``: the unfused ops below run.
 
-        With miniworld-engine 2.x this was the B200-only fused kernel pair ``miniworld_engine.kernels.token_pair_init``
+        With engine 2.x this was the B200-only fused kernel pair ``foldjet_engine.kernels.token_pair_init``
         (``refusal`` / ``token_pair_init`` functions; ``settings.token_pair_init_fused``). Engine 3.x packages it as the module
         ``foldjet_engine.modules.TokenPairInit`` with its own ``w_rel`` / ``w_bond`` parameters (different checkpoint keys than
         this embedder's ``relative_position_embedder`` / ``add_token_bond``), so it is not wired here; the unfused path is the

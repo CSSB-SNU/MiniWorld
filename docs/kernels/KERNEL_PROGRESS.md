@@ -8,7 +8,7 @@
 [Anthropic이 공개한 추론 최적화](https://www.anthropic.com/research/claude-uplifts-biomolecular-modeling)의
 성과가 우리의 자체 개발보다 훨씬 뛰어났음을 인정한다. 그 성과를 존중하며,
 이제는 해당 개발을 계승하고 **그 위에 고성능 학습 지원을 확장하는 것**을
-miniworld-engine의 개발 방향으로 삼는다.
+foldjet-engine의 개발 방향으로 삼는다.
 
 엔진의 인터페이스·튜닝·캐시·검증 골격은 유지한다. upstream 커널 전체를 조사해
 통합하고 H100에서 재현·NCU 프로파일링한 뒤, 해당 구현과 아이디어를 바탕으로

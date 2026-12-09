@@ -62,7 +62,7 @@ class TemplateEmbedderConfig(BaseModel):
     # or "zero". Was MW_TEMPLATE_OUT_INIT.
     out_init: Literal["default", "zero"] = "default"
     # Per-template MiniPairformer backend. Was MW_TEMPLATE_IMPL.
-    implementation: Literal["FOLDJET_ENGINE", "MINIWORLD_ENGINE", "PYTORCH"] = "FOLDJET_ENGINE"  # MINIWORLD_ENGINE: the name before the engine rename
+    implementation: Literal["FOLDJET_ENGINE", "PYTORCH"] = "FOLDJET_ENGINE"
     # v1.2.0 masking (the code before commit 15ccef06, 2026-09-27): the whole per-template input of an inter-chain pair is zeroed
     # (query pair and residue-type features included), templates are not masked by their own validity, and a sample without
     # templates still adds the value computed from the query pair. False = the AF3-paper masking used since v2.0.0.

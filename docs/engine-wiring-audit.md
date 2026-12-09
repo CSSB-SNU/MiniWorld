@@ -1,10 +1,10 @@
 # Complete engine wiring audit — 2026-09-15
 
-> 이 문서의 `team_gm` / `libs/team-gm` 경로는 작성 시점의 위치다. team-gm은 2026-10-13에 MiniWorld와 miniworld-engine으로 흡수됐다. 현재 위치는 [docs/README.md](README.md#where-the-team-gm-code-went).
+> 이 문서의 `team_gm` / `libs/team-gm` 경로는 작성 시점의 위치다. team-gm은 2026-10-13에 MiniWorld와 foldjet-engine으로 흡수됐다. 현재 위치는 [docs/README.md](README.md#where-the-team-gm-code-went).
 
 ## Scope and changes
 
-The shared `miniworld_engine` implementation selection now reaches the active
+The shared `foldjet_engine` implementation selection now reaches the active
 MiniWorld SWA model's embedding, template/MSA, Pairformer, diffusion and confidence
 paths. Explicit PyTorch overrides remain available. Checkpoint parameter names
 and tensor shapes are preserved.
@@ -91,7 +91,7 @@ and `fullgraph_12979/trees.json`.
 ### Integration with the shared team-gm branch
 
 The MiniWorld consumer now references `team-gm` commit `aaf9356` on
-`exp/miniworld`, including the earlier standalone/FoldForge history at `dbc204f`.
+`exp/miniworld`, including the earlier standalone/FoldJet history at `dbc204f`.
 The integrated source was independently retested in H100 job **12989**:
 **34 tests passed**, and the real L768 probe produced finite output with all
 **685 parameter gradients present and finite**, with no audited PyTorch-default

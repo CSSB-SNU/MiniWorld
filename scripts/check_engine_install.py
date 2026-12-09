@@ -6,20 +6,14 @@ import subprocess
 from importlib import metadata, util
 from pathlib import Path
 
-#: The engine distribution (renamed from miniworld-engine at foldjet-engine 1.0.0, which is miniworld-engine 3.0.12).
+#: The engine distribution.
 DISTRIBUTION = "foldjet-engine"
 
 #: The GPU architectures production runs on, each needing its own prebuilt kernels (scripts/prebuild_engine.py).
 PREBUILD_ARCHES = {"sm90": "H100", "sm100": "B200"}
 
 
-def check_installation(package, version, direct_url, expected_commit, distribution=DISTRIBUTION):
-    # miniworld-engine < 2 predates the consolidated main; foldjet-engine restarted its numbering at 1.0.0 (= miniworld-engine 3.0.12).
-    if distribution == "miniworld-engine" and int(version.split(".", 1)[0]) < 2:
-        raise RuntimeError(
-            f"engine {version} predates the consolidated main; run pixi install "
-            "on a compute/development machine to install the pinned engine"
-        )
+def check_installation(package, version, direct_url, expected_commit):
     actual = direct_url.get("vcs_info", {}).get("commit_id")
     if actual is not None and actual != expected_commit:
         raise RuntimeError(
@@ -29,7 +23,7 @@ def check_installation(package, version, direct_url, expected_commit, distributi
         "modules/__init__.py",  # engine >= 2.4.2 has no `ops` package
         "kernels/transition/cuda/fused_sm90a.py",
         "kernels/layernorm/compile_native.py",  # kernels/layernorm/dispatch.py and triangle_attention/cuda/ln_backward.py are gone
-        "kernels/triangle_attention/cuda/h100_triattn.py",  # since miniworld-engine 3.x
+        "kernels/triangle_attention/cuda/h100_triattn.py",
     )
     missing = [name for name in required if not (package / name).is_file()]
     if missing:
@@ -74,14 +68,20 @@ def engine_identity(package: Path, version: str, direct_url: dict) -> str:
     return commit or _git_head(package) or f"version-{version}"
 
 
+def engine_package_dir() -> Path:
+    """The directory of the importable ``foldjet_engine`` (a namespace package: no ``__init__.py``, so no ``spec.origin``)."""
+    spec = util.find_spec("foldjet_engine")
+    locations = list(spec.submodule_search_locations or []) if spec is not None else []
+    if not locations:
+        raise RuntimeError("foldjet_engine cannot be imported")
+    return Path(locations[0])
+
+
 def installed_engine() -> tuple[str, str, Path]:
     """(version, revision identity, package directory) of the importable foldjet_engine."""
     dist = metadata.distribution(DISTRIBUTION)
     direct_url = json.loads(dist.read_text("direct_url.json") or "{}")
-    spec = util.find_spec("foldjet_engine")
-    if spec is None or spec.origin is None:
-        raise RuntimeError("foldjet_engine cannot be imported")
-    package = Path(spec.origin).parent
+    package = engine_package_dir()
     return dist.version, engine_identity(package, dist.version, direct_url), package
 
 
@@ -154,10 +154,7 @@ def main():
     expected = pinned_rev.group(1) if pinned_rev else None
     dist = metadata.distribution(DISTRIBUTION)
     direct_url = json.loads(dist.read_text("direct_url.json") or "{}")
-    spec = util.find_spec("foldjet_engine")
-    if spec is None or spec.origin is None:
-        raise RuntimeError("foldjet_engine cannot be imported")
-    package = Path(spec.origin).parent
+    package = engine_package_dir()
     check_installation(package, dist.version, direct_url, expected)
     if pinned_version and not direct_url and dist.version != pinned_version.group(1):
         raise RuntimeError(

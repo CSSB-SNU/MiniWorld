@@ -2,13 +2,13 @@
 
 ## Code and measurements
 
-Engine source is published on `main` through [b06857c0](https://github.com/SanggeunParrk/miniworld-engine/commit/b06857c0).
+Engine source is published on `main` through [b06857c0](https://github.com/CSSB-SNU/foldjet-engine/commit/b06857c0).
 
 - Single-direction BF16 training now reuses the bidirectional F567, input dual-gradient GEMM, and input LayerNorm/residual backward fusions.
 - Shared F567 chooses the gate-dot orientation by tile aspect ratio, fixing errors exposed by full-grid tuning. Targeted H100 caches cover L128/384/768, d128, for the three reused training kernels.
 - Bidirectional Triton inference writes both contraction results directly into final-buffer slices through `packed_forward`. This removes the activation `torch.cat`; two cuBLAS calls remain. CuTe inference is unchanged.
-- [Training measurements and validation](https://github.com/SanggeunParrk/miniworld-engine/blob/b06857c0/docs/records/unidirectional-trimul-20260917/REPORT.md): 69 regression cases, 1,728 candidate-layout numerical checks at L384, and a sanitizer check. L768 module training improves about 1.11x; smaller shapes improve less and L128 incoming without graphs measured 1.6% slower.
-- [Inference contraction measurements and validation](https://github.com/SanggeunParrk/miniworld-engine/blob/b06857c0/docs/records/trimul-inference-nocat-20260917/REPORT.md): 7 tests including masks, static compile, CUDA graph replay, and profiler checks. The contraction alone improves 1.48–1.64x at L128/384/768; this is not a full-module speedup.
+- [Training measurements and validation](https://github.com/CSSB-SNU/foldjet-engine/blob/b06857c0/docs/records/unidirectional-trimul-20260917/REPORT.md): 69 regression cases, 1,728 candidate-layout numerical checks at L384, and a sanitizer check. L768 module training improves about 1.11x; smaller shapes improve less and L128 incoming without graphs measured 1.6% slower.
+- [Inference contraction measurements and validation](https://github.com/CSSB-SNU/foldjet-engine/blob/b06857c0/docs/records/trimul-inference-nocat-20260917/REPORT.md): 7 tests including masks, static compile, CUDA graph replay, and profiler checks. The contraction alone improves 1.48–1.64x at L128/384/768; this is not a full-module speedup.
 
 ## Reinstall support
 

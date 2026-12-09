@@ -47,7 +47,7 @@ does not prove the globally optimal schedule for every possible input.
 The missing file is:
 
 ```text
-.pixi/envs/cu128/lib/python3.10/site-packages/miniworld_engine/autotune/data/
+.pixi/envs/cu128/lib/python3.10/site-packages/foldjet_engine/autotune/data/
   trimul_inproj_masked_sm90_cute/NVIDIA H100 80GB HBM3 (sm90).json
 ```
 

@@ -1,4 +1,4 @@
-"""Layers MiniWorld builds on (moved from ``miniworld_engine.architecture``, removed in miniworld-engine 2.4.2)."""
+"""Layers MiniWorld builds on (they no longer live in the engine)."""
 
 from miniworld.layers.embeddings import RelativePositionEmbedding, fourier_embedding
 

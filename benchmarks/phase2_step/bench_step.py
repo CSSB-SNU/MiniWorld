@@ -56,7 +56,7 @@ ap.add_argument(
     action="append",
     default=[],
     metavar="KEY=VALUE",
-    help="foldjet_engine.settings field, e.g. b200_engine_triton=True (repeatable; an unknown field is an error)",
+    help="engine 2.x settings field; foldjet-engine has no settings object, so any value is an error",
 )
 ap.add_argument("--tag", default="p2")
 ap.add_argument("overrides", nargs="*")

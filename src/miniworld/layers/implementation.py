@@ -1,13 +1,10 @@
 """Backend names shared by the blocks: ``ImplementationType`` (the value MiniWorld configs spell) and its translation to the engine's
 backend strings.
 
-Moved here from ``foldforge.layers.implementation`` (FoldForge, now FoldJet, dropped it when it ported to miniworld-engine 2.5), and
-retargeted for the engine's ``backend="pytorch" | "cuda" | "triton" | "cueq" | "anthropic"`` modules (a ``BackendModule``, since
-miniworld-engine 3.x; foldjet-engine 1.x is the same engine renamed) instead of the removed ``modules.exceptions.ImplementationType``.
-``FOLDJET_ENGINE`` (``"foldjet_engine"``) selects the engine's ``"cuda"`` backend; the names before the engine rename,
-``MINIWORLD_ENGINE`` / ``"miniworld_engine"`` (and the older ``"miniworld_kernels"``), still select it, so existing configs and
-checkpoint configs load unchanged. Unlike the engine 2.x ``miniworld`` auto-routing, the ``"cuda"`` backend does not fall back to Triton
-or PyTorch by itself: a call it cannot serve raises ``BackendUnsupported``.
+The engine's modules take ``backend="pytorch" | "cuda" | "triton" | "cueq" | "anthropic"`` (a foldjet-engine ``BackendModule``).
+``FOLDJET_ENGINE`` (``"foldjet_engine"``) selects the engine's ``"cuda"`` backend, which does not fall back to Triton or PyTorch by
+itself: a call it cannot serve raises ``BackendUnsupported``. Checkpoints whose stored config spells an older value are normalised on
+load by ``miniworld.training.checkpoint_compat``, not here.
 """
 
 from enum import Enum
@@ -20,15 +17,6 @@ class ImplementationType(str, Enum):
     FOLDJET_ENGINE = "foldjet_engine"
     CUEQUIVARIANCE = "cuequivariance"
     ANTHROPIC = "anthropic"
-    # Source compatibility for old consumers (names before the engine rename); iteration uses the canonical member.
-    MINIWORLD_ENGINE = FOLDJET_ENGINE  # noqa: PIE796 -- an alias on purpose
-    MINIWORLD_KERNELS = FOLDJET_ENGINE  # noqa: PIE796 -- an alias on purpose
-
-    @classmethod
-    def _missing_(cls, value):
-        if value in ("miniworld_engine", "miniworld_kernels"):
-            return cls.FOLDJET_ENGINE
-        return None
 
 
 class InvalidImplementationError(ValueError):

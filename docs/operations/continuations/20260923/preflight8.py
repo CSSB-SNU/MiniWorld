@@ -3,10 +3,10 @@ import json,os,sys,torch,hashlib
 from hydra import compose,initialize_config_dir
 from run_miniworld_distogram_train import Config
 from omegaconf import OmegaConf
-import miniworld_engine
+import foldjet_engine
 R=Path(__file__).resolve().parent;L=R.parent
 meta=json.loads((R/'provenance.json').read_text())
-assert str(R/'engine') in miniworld_engine.__file__,miniworld_engine.__file__
+assert str(R/'engine') in foldjet_engine.__file__,foldjet_engine.__file__
 assert (L/'training/wandb_run_id.txt').read_text().strip()==meta['wandb_id']=='tapgki9e'
 with initialize_config_dir(str(R/'configs/miniworld'),version_base=None):
  cfg=Config.model_validate(compose(config_name='phase1a_distogram_medium_v120.yaml',overrides=['train.engine_backend=auto','+train.force_trainer=fabric','train.compile=true','train.grad_accum_steps=32',f'train.run_dir={L}/training','data.train_db.catalog_cache_path=/home/psk6950/MiniWorld/runs/v1.1.0/phase1a/launch_20260916_233206/catalog.arrow']))
@@ -27,4 +27,4 @@ assert c['optimizer_state_dict']['state'] and c['ema_state_dict']
 assert c['global_step']==c['epoch']*100,(c['epoch'],c['global_step'])
 assert all(torch.isfinite(v).all() for v in c['model_state_dict'].values() if torch.is_floating_point(v))
 if '--prepare' not in sys.argv:assert torch.cuda.device_count()==8
-print(json.dumps(dict(preflight='PASS',engine=miniworld_engine.__file__,epoch=c['epoch'],step=c['global_step'],optimizer_states=len(c['optimizer_state_dict']['state']),ema_tensors=len(c['ema_state_dict']),config_changes=changes,wandb_id=meta['wandb_id']),indent=2),flush=True)
+print(json.dumps(dict(preflight='PASS',engine=foldjet_engine.__file__,epoch=c['epoch'],step=c['global_step'],optimizer_states=len(c['optimizer_state_dict']['state']),ema_tensors=len(c['ema_state_dict']),config_changes=changes,wandb_id=meta['wandb_id']),indent=2),flush=True)

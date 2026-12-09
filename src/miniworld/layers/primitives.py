@@ -74,7 +74,7 @@ _shape_t = int | list[int] | Size
 
 def _layernorm_impl(implementation: ImplementationType) -> str:
     """The engine backend for an architecture ``ImplementationType``: cuEquivariance supplies no standalone LayerNorm kernel, so
-    its model backend runs the PyTorch reference (as before); ``foldjet_engine`` is the engine's ``miniworld`` (auto-routing)."""
+    its model backend runs the PyTorch reference; ``foldjet_engine`` is the engine's ``"cuda"`` backend."""
     implementation = ImplementationType(implementation)
     if implementation == ImplementationType.CUEQUIVARIANCE:
         return "pytorch"

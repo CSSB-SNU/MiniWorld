@@ -59,7 +59,7 @@ trunk:
   n_recycle_max: 4
 
   # AF3-style template stack: embeds all templates through a shared per-template
-  # MiniPairformer (trimul-only, miniworld-kernels — no triangle attention) and adds
+  # MiniPairformer (trimul-only, foldjet-engine — no triangle attention) and adds
   # the valid-template average to the pair rep, before the MSA module.
   use_template: true
   template_embedder:

@@ -50,7 +50,7 @@ def arrow(ax, x1, y1, x2, y2, color=MUTED, dashed=False, lw=1.6, curve=0):
 
 
 def header(ax, number, title, subtitle):
-    text(ax, 55, 30, f'MINIWORLD ENGINE   /   GRAPHICAL ABSTRACT   /   {number}', 10, TEAL, 'bold')
+    text(ax, 55, 30, f'FOLDJET ENGINE   /   GRAPHICAL ABSTRACT   /   {number}', 10, TEAL, 'bold')
     text(ax, 55, 65, title, 28, INK, 'bold')
     text(ax, 55, 120, subtitle, 12, MUTED)
 

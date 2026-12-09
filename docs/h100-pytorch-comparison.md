@@ -1,4 +1,4 @@
-# PyTorch vs upgraded Miniworld-engine — 2026-09-15
+# PyTorch vs upgraded foldjet-engine — 2026-09-15
 
 ## Scope and method
 

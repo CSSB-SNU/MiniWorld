@@ -1,6 +1,6 @@
-"""PyTorch module blocks MiniWorld builds on (moved from ``miniworld.blocks``, removed in miniworld-engine 2.4.2).
+"""PyTorch module blocks MiniWorld builds on (they no longer live in the engine).
 
-The Pairformer (FoldForge's former ``foldforge.blocks.pairformer``) lives in ``miniworld.blocks.pairformer``.
+The Pairformer lives in ``miniworld.blocks.pairformer``.
 """
 
 from miniworld.blocks.pairformer import Pairformer, PairformerBlock

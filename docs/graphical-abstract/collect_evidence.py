@@ -11,7 +11,7 @@ ROOT = HERE.parents[1]
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--engine', type=Path, default=ROOT.parent / 'miniworld-engine')
+    parser.add_argument('--engine', type=Path, default=ROOT.parent / 'foldjet-engine')
     args = parser.parse_args()
     sources, records = {}, []
 
@@ -71,15 +71,15 @@ def main():
         'Own engine path (job 15737)', note='Input log rounded to 0.001 ms')
 
     code = {
-        'C1': 'src/miniworld_engine/kernels/trimul_inproj/cuda/h100_inference.py',
-        'C2': 'src/miniworld_engine/kernels/trimul_inproj/cuda/h100_training.py',
-        'C3': 'src/miniworld_engine/kernels/trimul_inproj/cuda/h100_sources/inference/tmn_kernels.cuh',
-        'C4': 'src/miniworld_engine/kernels/transition/cuda/fused_sm90a.py',
-        'C5': 'src/miniworld_engine/integrations/opm_train.py',
-        'C6': 'src/miniworld_engine/integrations/pwa_train.py',
-        'C7': 'src/miniworld_engine/kernels/layernorm_linear/cute/gemm_layernorm_linear_fused.py',
-        'C8': 'src/miniworld_engine/modules/triangle_attention/module.py',
-        'C9': 'src/miniworld_engine/kernels/triangle_attention/cuda/training_forward.py',
+        'C1': 'src/foldjet_engine/kernels/trimul_inproj/cuda/h100_inference.py',
+        'C2': 'src/foldjet_engine/kernels/trimul_inproj/cuda/h100_training.py',
+        'C3': 'src/foldjet_engine/kernels/trimul_inproj/cuda/h100_sources/inference/tmn_kernels.cuh',
+        'C4': 'src/foldjet_engine/kernels/transition/cuda/fused_sm90a.py',
+        'C5': 'src/foldjet_engine/integrations/opm_train.py',
+        'C6': 'src/foldjet_engine/integrations/pwa_train.py',
+        'C7': 'src/foldjet_engine/kernels/layernorm_linear/cute/gemm_layernorm_linear_fused.py',
+        'C8': 'src/foldjet_engine/modules/triangle_attention/module.py',
+        'C9': 'src/foldjet_engine/kernels/triangle_attention/cuda/training_forward.py',
     }
     for key, rel in code.items():
         source(key, args.engine / rel, 'implementation', rel)

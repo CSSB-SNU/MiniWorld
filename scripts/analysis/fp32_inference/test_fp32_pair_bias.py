@@ -53,7 +53,7 @@ with torch.enable_grad():
     print(f"(2) bf16 autocast vs fp32 reference:  default  mean err {e_off.mean().item():.4f}  max {e_off.max().item():.3f}")
     print(f"                                      fp32-bias mean err {e_on.mean().item():.4f}  max {e_on.max().item():.3f}")
     # a rounded logit moves a softmax row rarely but a lot: the effect is in the tail (max), the mean is dominated by the rest of the net's bf16 noise
-    # miniworld-engine >= 3.0.6 makes the pair-bias logits fp32 under autograd by itself ("training is always fp32", engine docs/bias_logits.md), so the
+    # foldjet-engine makes the pair-bias logits fp32 under autograd by itself ("training is always fp32", engine docs/bias_logits.md), so the
     # default path is no longer the bf16-logit one and the switch is redundant: the old "much closer than the default" claim cannot hold.
     # What is still checked: the switch-on model stays close to the fp32 reference in the tail and on average (both well below a bf16-logit error).
     assert e_on.max() < 0.3, "the fp32-bias model is far from the fp32 reference in the tail"

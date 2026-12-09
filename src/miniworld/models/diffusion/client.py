@@ -44,6 +44,7 @@ from miniworld.models.diffusion.model import (
 )
 from miniworld.training import ParamPolicyConfig
 from miniworld.training.callbacks import ModelEMA
+from miniworld.training.checkpoint_compat import normalize_checkpoint_config
 from miniworld.training.client import BaseClient, _SetEpochProtocol
 from miniworld.training.engine_backend import EngineBackend, configure_engine_backend
 from miniworld.training.optimizer_state import remap_optimizer_state
@@ -361,7 +362,7 @@ class Client(BaseClient):
     ) -> Client:
         """Restore model weights from a checkpoint file."""
         state_dict = torch.load(filepath, map_location="cpu")
-        config = cls.Config.model_validate(state_dict["config"])
+        config = cls.Config.model_validate(normalize_checkpoint_config(state_dict["config"]))
         client = cls(config, **extra_kwargs)
         client.load_state_dict(state_dict, model_only=True, strict=strict)
         return client

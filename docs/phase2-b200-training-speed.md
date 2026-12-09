@@ -1,6 +1,6 @@
 # Phase 2 학습 속도: recycle 깊이, 체크포인팅, CUDA 그래프, 커널 배선 (B200, 2026-10-02)
 
-> 이 문서의 `team_gm` / `libs/team-gm` 경로는 작성 시점의 위치다. team-gm은 2026-10-13에 MiniWorld와 miniworld-engine으로 흡수됐다. 현재 위치는 [docs/README.md](README.md#where-the-team-gm-code-went).
+> 이 문서의 `team_gm` / `libs/team-gm` 경로는 작성 시점의 위치다. team-gm은 2026-10-13에 MiniWorld와 foldjet-engine으로 흡수됐다. 현재 위치는 [docs/README.md](README.md#where-the-team-gm-code-went).
 
 phase 2(frozen trunk + diffusion head) 학습의 마이크로 스텝을 B200 한 장에서 재고, 속도를 깎던 항목을 고친 기록이다.
 이 문서의 코드는 `benchmarks/phase2_step/`와 `tests/test_phase2_*.py`에 있다. 3.3절과 3.5절의 비교는 **같은 프로세스 안에서** 한 것이다.
@@ -24,7 +24,7 @@ phase 2a v200(crop 384 토큰 / 4096 원자, MSA 2048, augment 48, diffusion bf1
 
 ## 측정 조건
 
-B200 1장(sm_100a, 전력 상한 1000 W), torch 2.13.0+cu129, triton 3.7.1, miniworld-engine `5d8bb030`.
+B200 1장(sm_100a, 전력 상한 1000 W), torch 2.13.0+cu129, triton 3.7.1, foldjet-engine `5d8bb030`.
 설정 `configs/miniworld/phase2a_diffusion_v200.yaml`, 합성 배치(`_build_precompile_batch`), 전체 모델 `torch.compile(dynamic=False)`.
 시간은 마이크로 스텝 하나(순전파 + 손실 + 역전파)이며 옵티마이저와 EMA는 제외한다(옵티마이저 Adam+clip 약 10 ms,
 EMA 약 9 ms를 `grad_accum_steps`번의 마이크로 스텝마다 한 번 쓴다). inductor 캐시가 따뜻한 상태다.

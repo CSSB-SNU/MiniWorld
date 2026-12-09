@@ -1,6 +1,6 @@
 # Protenix 파인튜닝 스텝, B200 엔진 연결 결과
 
-2026-10-04, B200 한 장(sm_100a, 1000 W 상한), torch 2.13.0+cu129, miniworld-engine `50916071`. 하네스와 재현 방법은
+2026-10-04, B200 한 장(sm_100a, 1000 W 상한), torch 2.13.0+cu129, foldjet-engine `50916071`. 하네스와 재현 방법은
 `benchmarks/protenix_finetune/README.md`에 있다.
 
 ## 조건

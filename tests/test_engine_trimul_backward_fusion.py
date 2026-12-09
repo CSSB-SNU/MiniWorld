@@ -3,7 +3,7 @@
 import pytest
 import torch
 import triton
-from foldjet_engine.autotune.shape_key import both_key, pack, token_key
+from foldjet_engine.kernels._shape_key import both_key, pack, token_key
 from foldjet_engine.kernels.trimul_inproj.triton.backward_fused import (
     _input_dual_bwd_kernel,
     _ln_bwd_residual_kernel,

@@ -113,7 +113,7 @@ the installed MathDx path, and the standard project CUDA library environment.
 ```bash
 python scripts/apply_engine_audit_patches.py
 python scripts/benchmark_trimul_packed_training.py --length 768 --dynamic false \
-  --baseline-source runs/trimul_dispatch_search/before/miniworld_engine/kernels/trimul_inproj/cute/bidir_training.py \
+  --baseline-source runs/trimul_dispatch_search/before/foldjet_engine/kernels/trimul_inproj/cute/bidir_training.py \
   --output runs/trimul_dispatch_search/recheck_L768.json
 python -m pytest -q tests/test_engine_trimul_packed.py
 ```

@@ -10,7 +10,7 @@ files instead:
   runs it) at every token rung of the inference padding ladder, each with the atom rung its targets pad to (~8 atoms per token);
   the atom rungs no token rung reaches ride on the largest token rung. MSA 2048, 4 templates (the ladder's single values).
 * ``train``: forward + backward at each training config's crop (the bucket multiples), every recycle depth the graph trainer
-  captures, under the trainer's precision and engine settings. Eager: CUDA-graph capture builds nothing new.
+  captures, under the trainer's precision and engine backend. Eager: CUDA-graph capture builds nothing new.
 
 nvcc artifact keys depend on sources / flags / channel widths, not on the token length, but some kernel choices are bucketed by
 length (TriMul cells by L, SWA atom buckets), which is why every rung runs. With ``--jobs N`` the shapes are dealt to N worker
@@ -32,7 +32,6 @@ from __future__ import annotations
 
 import argparse
 import contextlib
-import dataclasses
 import json
 import os
 import queue
@@ -284,13 +283,13 @@ def describe(task: dict) -> str:
 # --------------------------------------------------------------------------------------------------------- cache snapshot
 def cache_roots() -> list[Path]:
     """Where JIT builds land: this environment's engine JIT root (miniworld's per-environment logic), torch's
-    TORCH_EXTENSIONS_DIR (set by ``import miniworld`` unless the run set it), and the engine's ``settings.engine_jit_root()``."""
-    from foldjet_engine import settings
+    TORCH_EXTENSIONS_DIR (set by ``import miniworld`` unless the run set it), and the engine's own ``engine_jit_root()``."""
+    from foldjet_engine.kernels._nvcc import engine_jit_root as engine_own_jit_root
 
     import miniworld  # noqa: F401 -- sets engine_jit_root and TORCH_EXTENSIONS_DIR for this environment
     from miniworld import engine_jit_root
 
-    roots = [engine_jit_root(), settings.engine_jit_root()]
+    roots = [engine_jit_root(), engine_own_jit_root()]
     try:  # the engine's own list where it has one (e726bf7f and later)
         from foldjet_engine.kernels._nvcc import cache_roots as engine_cache_roots
 
@@ -363,10 +362,6 @@ class _Runner:
         torch.cuda.set_device(0)
         self.device = torch.device("cuda", 0)
         self._patch_lock_waits()
-        from foldjet_engine import settings
-
-        self.settings = settings
-        self.baseline = settings.current()
         self.models: dict[tuple[str, str], tuple] = {}
 
     @staticmethod
@@ -403,11 +398,6 @@ class _Runner:
 
         _nvcc.wait_for_lock = wait_for_lock
 
-    def _restore(self, state) -> None:
-        self.settings.configure(
-            **{f.name: getattr(state, f.name) for f in dataclasses.fields(state)}
-        )
-
     def gpu(self) -> dict:
         torch = self.torch
         major, minor = torch.cuda.get_device_capability(0)
@@ -417,16 +407,14 @@ class _Runner:
     def _model(self, task: dict):
         key = (task["config"], task["mode"])
         if key not in self.models:
-            self._restore(self.baseline)
             builder = {
                 ("infer", "distogram"): self._infer_distogram,
                 ("infer", "diffusion"): self._infer_diffusion,
                 ("train", "distogram"): self._train_distogram,
                 ("train", "diffusion"): self._train_diffusion,
             }[(task["mode"], task["kind"])]
-            self.models[key] = (*builder(task["config"]), self.settings.current())
-        model, run, state = self.models[key]
-        self._restore(state)  # settings are process-wide: each model runs under its own
+            self.models[key] = builder(task["config"])
+        _, run = self.models[key]
         return run
 
     def _num_res_class(self, cfg) -> int:
