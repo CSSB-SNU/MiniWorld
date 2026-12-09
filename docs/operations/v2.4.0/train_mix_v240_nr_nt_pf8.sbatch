@@ -26,6 +26,10 @@ NGPU=${NGPU:-4}; WORKERS=${WORKERS:-16}
 E=/home/psk6950/MiniWorld/.pixi/envs/cu128
 export PATH=$E/bin:$PATH LD_LIBRARY_PATH=$E/lib:${LD_LIBRARY_PATH:-} CONDA_PREFIX=$E
 export NCCL_DEBUG=WARN TORCH_NCCL_ASYNC_ERROR_HANDLING=1 MW_COMPILE_TIMEOUT=1 PYTHONFAULTHANDLER=1
+# numpy madvise(MADV_HUGEPAGE)s arrays >= 4 MB; with THP defrag=madvise every such page fault runs direct compaction, which on a
+# fragmented node stalls for seconds (2026-12-09 node01: data workers 98.7 % sys time, PDB sample preprocess 0.2 s -> 20 s; a 64 MB
+# copy up to 17.6 s with it, <= 40 ms without). Off: plain 4 KB pages, same results.
+export NUMPY_MADVISE_HUGEPAGE=0
 export WANDB_BASE_URL=https://api.forge.coreweave.com WANDB_ENTITY=team_gm WANDB_PROJECT=MiniWorld WANDB__SERVICE_WAIT=300
 export TRITON_CACHE_DIR="/tmp/triton_cache_${USER}_v240"; mkdir -p "$TRITON_CACHE_DIR"
 export PYTHONPATH=/home/psk6950/MiniWorld/scripts:${PYTHONPATH:-}
