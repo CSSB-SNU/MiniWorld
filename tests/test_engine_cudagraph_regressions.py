@@ -8,7 +8,7 @@ import torch
 
 
 def test_shape_key_checksum_keeps_cache_keys_and_fullgraph():
-    from miniworld_engine.autotune.shape_key import pack
+    from foldjet_engine.autotune.shape_key import pack
 
     def f(x):
         return x + pack(128, H=4, HEAD_DIM=32) - pack(128, D=64)
@@ -27,10 +27,10 @@ def test_shape_key_checksum_keeps_cache_keys_and_fullgraph():
 @pytest.mark.parametrize("width,cond_width", [(128, 128), (768, 384)])
 @pytest.mark.parametrize("training", [False, True])
 def test_conditioned_transition_amp_master_weights(width, cond_width, training):
-    from miniworld_engine.modules.conditioned_transition.module import (
+    from foldjet_engine.modules.conditioned_transition.module import (
         ConditionedTransition,
     )
-    from miniworld_engine.modules.dispatch import KernelBackend
+    from foldjet_engine.modules.dispatch import KernelBackend
 
     torch.manual_seed(10)
     fused = ConditionedTransition(width, cond_width, implementation="miniworld").cuda()
@@ -77,7 +77,7 @@ def test_conditioned_transition_amp_master_weights(width, cond_width, training):
 
 @pytest.mark.skipif(not torch.cuda.is_available(), reason="CUDA required")
 def test_native_transition_fullgraph_and_replay():
-    from miniworld_engine.modules.transition.module import Transition
+    from foldjet_engine.modules.transition.module import Transition
 
     if torch.cuda.get_device_capability()[0] != 9:
         pytest.skip("Hopper CUDA b2b path")

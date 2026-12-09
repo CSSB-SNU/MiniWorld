@@ -44,7 +44,7 @@ def main() -> None:
     parser.add_argument("--engine-setting", action="append", default=[], metavar="KEY=VALUE")
     args = parser.parse_args()
 
-    from miniworld_engine.kernels.token_pair_init import token_pair_init, token_pair_init_reference
+    from foldjet_engine.kernels.token_pair_init import token_pair_init, token_pair_init_reference
 
     apply_engine_settings(args.engine_setting)
     print(header("token_pair_init"), flush=True)

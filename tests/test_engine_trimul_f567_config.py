@@ -5,9 +5,9 @@ import itertools
 import pytest
 import torch
 import triton
-from miniworld_engine.autotune import configs
-from miniworld_engine.autotune.shape_key import token_key
-from miniworld_engine.kernels.trimul_inproj.triton.output_fused import (
+from foldjet_engine.autotune import configs
+from foldjet_engine.autotune.shape_key import token_key
+from foldjet_engine.kernels.trimul_inproj.triton.output_fused import (
     _output_f567_kernel,
     output_f567_train,
     prune_output_configs,

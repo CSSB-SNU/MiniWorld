@@ -6,10 +6,10 @@ from pathlib import Path
 
 import torch
 from check_trimul_f567_runtime import capture
-from miniworld_engine import settings
-from miniworld_engine.autotune import cache
-from miniworld_engine.kernels.trimul_inproj.triton import bidirectional as bt
-from miniworld_engine.modules import BidirectionalTriangleMultiplication
+from foldjet_engine import settings
+from foldjet_engine.autotune import cache
+from foldjet_engine.kernels.trimul_inproj.triton import bidirectional as bt
+from foldjet_engine.modules import BidirectionalTriangleMultiplication
 
 settings.configure(force_portable_kernels=True)  # these scripts exercise the portable (Triton) kernel family
 

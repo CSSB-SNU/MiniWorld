@@ -26,14 +26,14 @@ def use_repo_paths() -> None:
 
 
 def apply_engine_settings(pairs: list[str]) -> None:
-    """Set ``miniworld_engine.settings`` fields from ``key=value`` strings (value read as a Python literal).
+    """Set ``foldjet_engine.settings`` fields from ``key=value`` strings (value read as a Python literal).
 
     Raises ``TypeError`` for a field the installed engine does not have, so a switch that this engine predates is never silently
     ignored.
     """
     if not pairs:
         return
-    from miniworld_engine import settings
+    from foldjet_engine import settings
 
     settings.configure(**{key: ast.literal_eval(value) for key, value in (pair.split("=", 1) for pair in pairs)})
 
@@ -51,7 +51,7 @@ def header(tag: str) -> str:
         "matmul_precision": torch.get_float32_matmul_precision(),
     }
     try:
-        from miniworld_engine import settings
+        from foldjet_engine import settings
 
         current = settings.current()
         for name in ("b200_engine_triton", "swa_dit_fused", "swa_flash_saves_lse", "compile_wrap", "engine_backend"):

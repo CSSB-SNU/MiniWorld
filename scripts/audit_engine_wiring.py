@@ -10,7 +10,7 @@ import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from audit_phase2_cudagraph import difference, load_model_batch
-from foldforge.diffusion import EDMScheduler, EuclideanDiffuser
+from foldjet.diffusion import EDMScheduler, EuclideanDiffuser
 
 
 def main():
@@ -77,7 +77,7 @@ def main():
         baseline = None
         if args.compare_before_wiring:
             from miniworld.layers.implementation import ImplementationType
-            from miniworld_engine.modules.dispatch import KernelBackend
+            from foldjet_engine.modules.dispatch import KernelBackend
 
             changes = []
             stage = "before_wiring"
@@ -161,7 +161,7 @@ def main():
             Counter(
                 e["name"]
                 for e in events
-                if e.get("cat") == "cpu_op" and "miniworld_engine::" in e.get("name", "")
+                if e.get("cat") == "cpu_op" and "foldjet_engine::" in e.get("name", "")
             )
         )
         del y, events, prof

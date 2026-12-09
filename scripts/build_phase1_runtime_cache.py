@@ -25,9 +25,9 @@ from pathlib import Path
 
 def worker(args):
     import torch
-    from miniworld_engine import settings
-    from miniworld_engine.autotune import cache, capture
-    from miniworld_engine.autotune.configs import CONFIG_ROOT, use_config_dir
+    from foldjet_engine import settings
+    from foldjet_engine.autotune import cache, capture
+    from foldjet_engine.autotune.configs import CONFIG_ROOT, use_config_dir
 
     tuning = args.mode == "tune"
     settings.configure(
@@ -144,7 +144,7 @@ def worker(args):
 
 def orchestrate(args):
     import torch
-    from miniworld_engine.autotune import capture
+    from foldjet_engine.autotune import capture
 
     assert torch.cuda.device_count() == 3, "requires three Slurm-allocated GPUs"
     devices = os.environ.get("CUDA_VISIBLE_DEVICES", "0,1,2").split(",")
@@ -198,9 +198,9 @@ def orchestrate(args):
             return 1
 
     # Exact keys observed in the real medium job must also exist after merging.
-    import miniworld_engine
+    import foldjet_engine
 
-    data = Path(miniworld_engine.__file__).parent / "autotune/data"
+    data = Path(foldjet_engine.__file__).parent / "autotune/data"
     missing = []
     if args.required_keys:
         required = json.loads(args.required_keys.read_text())["kernels"]

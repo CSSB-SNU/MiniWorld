@@ -26,10 +26,10 @@ from typing import TYPE_CHECKING
 import torch
 
 if TYPE_CHECKING:
-    from foldforge.diffusion.decoupled_xpred.scheduler import (
+    from foldjet.diffusion.decoupled_xpred.scheduler import (
         DecoupledXPredScheduler,
     )
-    from foldforge.diffusion.decoupled_xpred.solver import (
+    from foldjet.diffusion.decoupled_xpred.solver import (
         XPredDecoupledSolver,
     )
 

@@ -9,7 +9,7 @@ and is skipped on the last block, where the refreshed MSA would no longer be con
 
 This is a *model-specific* reduced block, so per the three-layer architecture
 (see the engine's architecture package) it lives in the terminal (MiniWorld). It
-composes ops straight from ``miniworld_engine.modules``. Residual placement follows
+composes ops straight from ``foldjet_engine.modules``. Residual placement follows
 the engine contract: ``OuterProductMean`` (cross-tensor) applies its residual via the
 ``residual=pair`` arg; ``MSAPairWeightedAveraging`` owns its residual + MSA dropout;
 ``Transition`` and ``BidirectionalTriangleMultiplication`` own their self-residuals
@@ -23,7 +23,7 @@ from miniworld.layers.implementation import (
     InvalidImplementationError,
 )
 from jaxtyping import Bool, Float, Int
-from miniworld_engine.modules import (
+from foldjet_engine.modules import (
     BidirectionalTriangleMultiplication,
     MSAPairWeightedAveraging,
     OuterProductMean,
@@ -39,15 +39,15 @@ from miniworld.layers.primitives import Linear
 
 
 def _to_engine_impl(impl: ImplementationType) -> str:
-    """Map MiniWorld's public impl selector to the miniworld-engine one.
+    """Map MiniWorld's public impl selector to the foldjet-engine one.
 
-    Only PYTORCH and MINIWORLD_ENGINE are valid for the mini modules; CUEQUIVARIANCE has
-    no miniworld-engine equivalent for these ops and errors (honest dispatch — no silent
+    Only PYTORCH and FOLDJET_ENGINE are valid for the mini modules; CUEQUIVARIANCE has
+    no foldjet-engine equivalent for these ops and errors (honest dispatch — no silent
     reroute).
     """
     if impl == ImplementationType.PYTORCH:
         return "pytorch"
-    if impl == ImplementationType.MINIWORLD_ENGINE:
+    if impl == ImplementationType.FOLDJET_ENGINE:
         return "cuda"
     raise InvalidImplementationError(impl)
 

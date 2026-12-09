@@ -9,7 +9,7 @@ from pathlib import Path
 
 
 def main():
-    from miniworld_engine.autotune import cache_status, native
+    from foldjet_engine.autotune import cache_status, native
 
     p = argparse.ArgumentParser()
     p.add_argument("--output", type=Path, required=True)

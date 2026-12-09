@@ -1,8 +1,8 @@
 import torch
 from miniworld.layers.implementation import to_engine_impl
 from jaxtyping import Bool, Float, Int
-from miniworld_engine.modules import LayerNorm, Transition
-from miniworld_engine.modules.functional import build_attention_params
+from foldjet_engine.modules import LayerNorm, Transition
+from foldjet_engine.modules.functional import build_attention_params
 from miniworld.utils.typecheck import typecheck
 from pydantic import BaseModel
 from torch import nn

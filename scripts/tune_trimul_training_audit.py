@@ -14,11 +14,11 @@ def main():
     args = parser.parse_args()
     import torch
     import triton
-    from miniworld_engine import settings
-    from miniworld_engine.autotune import cache, capture
-    from miniworld_engine.autotune.shape_key import both_key
-    from miniworld_engine.kernels.layernorm_linear.triton import te_style as te
-    from miniworld_engine.kernels.trimul_inproj.triton import bidirectional as bd
+    from foldjet_engine import settings
+    from foldjet_engine.autotune import cache, capture
+    from foldjet_engine.autotune.shape_key import both_key
+    from foldjet_engine.kernels.layernorm_linear.triton import te_style as te
+    from foldjet_engine.kernels.trimul_inproj.triton import bidirectional as bd
 
     torch.manual_seed(64)
     length = args.length
@@ -42,7 +42,7 @@ def main():
             )
             kernel = te._ln_bwd_kernel
             if m >= 300_000:
-                from miniworld_engine.kernels.layernorm_linear.triton import mmajor_bwd
+                from foldjet_engine.kernels.layernorm_linear.triton import mmajor_bwd
 
                 kernel = mmajor_bwd._ln_bwd_persistent_jit
         else:

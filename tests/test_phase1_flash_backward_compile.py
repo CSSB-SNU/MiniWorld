@@ -9,7 +9,7 @@ pytestmark = pytest.mark.skipif(not torch.cuda.is_available(), reason="H100 requ
 @pytest.mark.parametrize("half_window", [-1, 8])
 @pytest.mark.parametrize("dtype", [torch.bfloat16, torch.float32])
 def test_fa4_compiled_backward_and_graph(half_window, dtype):
-    from miniworld_engine.modules.swa_atom_attention.module import (
+    from foldjet_engine.modules.swa_atom_attention.module import (
         _flash_window_core,
         flash_window_seqused,
     )
@@ -80,7 +80,7 @@ def test_fa4_compiled_backward_and_graph(half_window, dtype):
 
 
 def test_fa4_partial_requires_grad():
-    from miniworld_engine.modules.swa_atom_attention.module import (
+    from foldjet_engine.modules.swa_atom_attention.module import (
         _flash_window_core,
         flash_window_seqused,
     )

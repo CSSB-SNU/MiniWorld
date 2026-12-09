@@ -25,7 +25,7 @@ def main():
     ap.add_argument("--weights", choices=("model", "ema"), default="model")
     ap.add_argument("--catalog-snapshot", type=Path)
     args = ap.parse_args()
-    from miniworld_engine import settings
+    from foldjet_engine import settings
 
     settings.configure()
     model, batch, cfg, ck = load_model_batch(
@@ -71,7 +71,7 @@ def main():
     hook = model.diffusion_module.diffusion_transformer.register_forward_pre_hook(
         save_inputs, with_kwargs=True
     )
-    from foldforge.diffusion import EDMScheduler, EuclideanDiffuser
+    from foldjet.diffusion import EDMScheduler, EuclideanDiffuser
 
     diffuser = EuclideanDiffuser(
         config=EuclideanDiffuser.EuclideanConfig(seed=0),

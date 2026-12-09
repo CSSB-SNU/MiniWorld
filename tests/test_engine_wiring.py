@@ -52,7 +52,7 @@ def test_condition_loop_fullgraph_preserves_last_recycle_grad(recycles, grad_ena
 @pytest.mark.parametrize("training", [False, True])
 def test_connected_paths_amp(kind, training):
     from miniworld.layers.implementation import ImplementationType
-    from miniworld_engine.modules.dispatch import KernelBackend, resolve_layernorm
+    from foldjet_engine.modules.dispatch import KernelBackend, resolve_layernorm
 
     from miniworld.configs.models import SharedConfig
     from miniworld.modules.diffusion_module import DiffusionConditioning
@@ -64,7 +64,7 @@ def test_connected_paths_amp(kind, training):
         block = MiniMSAModuleBlock(
             p_drop=0,
             p_drop_msa=0,
-            implementation=ImplementationType.MINIWORLD_ENGINE,
+            implementation=ImplementationType.FOLDJET_ENGINE,
         )
         module = (
             block.outer_product_mean
@@ -82,7 +82,7 @@ def test_connected_paths_amp(kind, training):
             shapes.append((1, 64, 64, 128))
     else:
         cond = DiffusionConditioning(
-            SharedConfig(implementation=ImplementationType.MINIWORLD_ENGINE),
+            SharedConfig(implementation=ImplementationType.FOLDJET_ENGINE),
             DiffusionConditioning.Config(),
         )
         module = (

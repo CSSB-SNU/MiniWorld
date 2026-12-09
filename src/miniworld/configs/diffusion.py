@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from foldforge.diffusion import (
+from foldjet.diffusion import (
     DecoupledXPredScheduler,
     EDMScheduler,
     XPredDecoupledSolver,

@@ -92,7 +92,7 @@ def test_the_fused_pair_stream_is_not_wired_on_engine_3():
 
 def test_the_fused_pair_stream_falls_back_on_an_engine_without_the_op(monkeypatch):
     monkeypatch.setitem(
-        sys.modules, "miniworld_engine.kernels.token_pair_init", None
+        sys.modules, "foldjet_engine.kernels.token_pair_init", None
     )  # import raises ImportError
     assert _call_fused(SimpleNamespace(is_cuda=True)) is None
 
@@ -102,7 +102,7 @@ def test_the_esmfold2_input_features_reach_the_engine_encoder():
     norm); the default keeps the legacy layout that existing checkpoints were trained with."""
     import inspect
 
-    from miniworld_engine.modules import InputFeatureEmbedder as EngineInputFeatureEmbedder
+    from foldjet_engine.modules import InputFeatureEmbedder as EngineInputFeatureEmbedder
 
     if "features" not in inspect.signature(EngineInputFeatureEmbedder).parameters:
         pytest.skip("the installed engine predates features='esmfold2'")

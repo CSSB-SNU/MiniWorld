@@ -49,7 +49,7 @@ import torch.nn.functional as F
 from jaxtyping import Bool, Float
 from miniworld.layers.implementation import ImplementationType, to_engine_impl
 from miniworld.utils.typecheck import typecheck
-from miniworld_engine.modules import BiasOnlyAttention, TokenDiTMiniWorldBiasOnly
+from foldjet_engine.modules import BiasOnlyAttention, TokenDiTMiniWorldBiasOnly
 from pydantic import BaseModel
 from torch import nn
 from torch.utils.checkpoint import checkpoint_sequential
@@ -63,7 +63,7 @@ class BiasOnlyTokenDiTBlock(TokenDiTMiniWorldBiasOnly):
     ``forward(single, cond, pair, mask, bias=None)`` takes the engine's fused paths when they serve the call (H100 / A100 / 5090 CUDA,
     Triton, PyTorch reference), with the pair-bias logits and the softmax in fp32 (the engine's default; the bf16 logits mode is an
     opt-in, ``set_pair_bias_logits("bf16")``, inference only). ``implementation`` is the MiniWorld ``ImplementationType``; the engine
-    receives it as its ``backend`` string (``MINIWORLD_ENGINE`` -> ``"cuda"``). A call the backend cannot serve raises
+    receives it as its ``backend`` string (``FOLDJET_ENGINE`` -> ``"cuda"``). A call the backend cannot serve raises
     ``BackendUnsupported`` (engine 3.x: no silent fallback).
     """
 
@@ -168,7 +168,7 @@ class BiasOnlyTokenDiT(nn.Module):
             ]
         elif self.config.hoist_pair_bias and torch.is_grad_enabled():
             # one LayerNorm + one GEMM for every block's bias, OUTSIDE the checkpointed segments (where ``DiffusionTransformer`` puts it)
-            from miniworld_engine.modules.token_dit import pair_bias_all
+            from foldjet_engine.modules.token_dit import pair_bias_all
 
             biases = pair_bias_all(self.blocks, pair)
             block_fns = [

@@ -121,7 +121,7 @@ def main():
         help="Compare OFF/ON on identical tensors in this process",
     )
     args = ap.parse_args()
-    from miniworld_engine import settings
+    from foldjet_engine import settings
 
     # The engine no longer reads MINIWORLD_TRANSITION_FORCE_SPLIT.
     settings.configure(transition_force_split=args.force_split)

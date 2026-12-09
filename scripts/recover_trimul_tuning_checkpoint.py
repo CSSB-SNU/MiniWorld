@@ -17,14 +17,14 @@ def main():
     run = args.run.resolve()
     relative = "kernels/layernorm/triton/persistent.py"
     sha = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
-    assert sha(run / "package/miniworld_engine" / relative) == sha(
-        run / "baseline_package/miniworld_engine" / relative
+    assert sha(run / "package/foldjet_engine" / relative) == sha(
+        run / "baseline_package/foldjet_engine" / relative
     )
     import torch
-    from miniworld_engine.autotune import cache
-    from miniworld_engine.autotune.configs import op_of
-    from miniworld_engine.autotune.shape_key import both_key
-    from miniworld_engine.kernels.layernorm_linear.triton import mmajor_bwd as mod
+    from foldjet_engine.autotune import cache
+    from foldjet_engine.autotune.configs import op_of
+    from foldjet_engine.autotune.shape_key import both_key
+    from foldjet_engine.kernels.layernorm_linear.triton import mmajor_bwd as mod
 
     checkpoint = json.loads((run / "tune_lnout_768.progress.json").read_text())
     assert checkpoint["length"] == 768 and checkpoint["op"] == "lnout"
@@ -98,7 +98,7 @@ def main():
         winner=cache.as_cfg_dict(ranked[0][0]),
         winner_kernel_ms=ranked[0][1],
         metadata=metadata,
-        kernel_sha256=sha(run / "package/miniworld_engine" / relative),
+        kernel_sha256=sha(run / "package/foldjet_engine" / relative),
         cache=str(path),
     )
     (run / "tune_lnout_768.recovery.json").write_text(json.dumps(report, indent=2))

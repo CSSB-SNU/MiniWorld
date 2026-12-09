@@ -4,7 +4,7 @@ set -euo pipefail
 v130_root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 v130_runtime=${MINIWORLD_V130_RUNTIME:-"$v130_root/runs/v1.3.0/implementation_20260924/runtime"}
 v130_env="$v130_root/.pixi/envs/cu128"
-if [[ ! -f "$v130_runtime/engine-src/miniworld_engine/integrations/optimizer.py" ]]; then
+if [[ ! -f "$v130_runtime/engine-src/foldjet_engine/integrations/optimizer.py" ]]; then
     echo "Missing v1.3 Engine 2 runtime: $v130_runtime" >&2
     return 1
 fi

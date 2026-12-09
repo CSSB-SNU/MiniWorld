@@ -23,9 +23,9 @@ def main():
         from trimul_ln_partial_experiment import install_from_report
 
         install_from_report(args.ln_partial)
-    from miniworld_engine.autotune import cache
-    from miniworld_engine.autotune.shape_key import both_key, pack
-    from miniworld_engine.modules import BidirectionalTriangleMultiplication as Module
+    from foldjet_engine.autotune import cache
+    from foldjet_engine.autotune.shape_key import both_key, pack
+    from foldjet_engine.modules import BidirectionalTriangleMultiplication as Module
 
     torch.backends.cuda.matmul.allow_tf32 = True
     torch.manual_seed(0)

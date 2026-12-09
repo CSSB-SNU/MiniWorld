@@ -15,8 +15,16 @@ spec.loader.exec_module(checker)
 
 def test_old_engine_requires_reinstallation(tmp_path):
     with pytest.raises(RuntimeError, match="predates the consolidated main"):
-        checker.check_installation(tmp_path, "1.0.0", {}, "a" * 40)
+        checker.check_installation(
+            tmp_path, "1.0.0", {}, "a" * 40, distribution="miniworld-engine"
+        )
     assert list(tmp_path.iterdir()) == []
+
+
+def test_foldjet_engine_1x_is_not_an_old_engine(tmp_path):
+    """foldjet-engine restarted at 1.0.0 (= miniworld-engine 3.0.12): only the file check applies."""
+    with pytest.raises(RuntimeError, match="incomplete engine installation"):
+        checker.check_installation(tmp_path, "1.0.1", {}, "a" * 40)
 
 
 def test_wrong_pinned_revision_is_rejected(tmp_path):

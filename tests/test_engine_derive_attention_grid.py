@@ -13,8 +13,8 @@ def test_attention_backward_derivation_runs_grid_callback(chunked):
     # patches and opaque-op registration isolated from normal kernel tests.
     code = """
 import torch
-from miniworld_engine.autotune import derive
-from miniworld_engine.kernels.augmented_attention.triton import main
+from foldjet_engine.autotune import derive
+from foldjet_engine.kernels.augmented_attention.triton import main
 sink = []
 derive.install_recorder(sink)
 main._CHUNK_WORKSPACE_BYTES = 1
@@ -34,7 +34,7 @@ print(sink)
 """.replace("CHUNKED", repr(chunked))
     result = subprocess.run(
         [sys.executable, "-c", code],
-        env={**os.environ, "MINIWORLD_COMPILE_WRAP": "disable"},
+        env={**os.environ, "FOLDJET_ENGINE_COMPILE_WRAP": "disable"},
         capture_output=True,
         text=True,
         timeout=120,

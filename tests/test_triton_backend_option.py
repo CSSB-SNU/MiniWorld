@@ -4,9 +4,9 @@ from pathlib import Path
 
 import pytest
 import torch
-from miniworld_engine import kernels, settings
-from miniworld_engine.modules import dispatch  # noqa: F401
-from miniworld_engine.modules.exceptions import ImplementationType as EngineImpl
+from foldjet_engine import kernels, settings
+from foldjet_engine.modules import dispatch  # noqa: F401
+from foldjet_engine.modules.exceptions import ImplementationType as EngineImpl
 
 from miniworld.training.engine_backend import configure_engine_backend
 
@@ -19,7 +19,7 @@ def restore_policy():
 
 
 def test_standalone_layernorm_cannot_select_cuda():
-    from miniworld_engine.kernels.layernorm.compile_native import _resolve_bwd_path
+    from foldjet_engine.kernels.layernorm.compile_native import _resolve_bwd_path
 
     configure_engine_backend("triton")
     settings.configure(layernorm_bwd_path="cuda")
@@ -54,8 +54,8 @@ def test_training_config_override(phase):
 
 
 def test_mini_model_all_engine_modules_and_checkpoint_layout():
+    from foldjet_engine.modules.transition.module import Transition
     from hydra import compose, initialize_config_dir
-    from miniworld_engine.modules.transition.module import Transition
 
     from miniworld.models.distogram_only.model_mini_swa import MiniSWAModel
 
@@ -87,7 +87,7 @@ def test_mini_model_all_engine_modules_and_checkpoint_layout():
 
 @pytest.mark.skipif(not torch.cuda.is_available(), reason="CUDA required")
 def test_cuda_standalone_layernorm_blocks_native_override(monkeypatch):
-    from miniworld_engine.kernels.layernorm import cuda as ln_cuda
+    from foldjet_engine.kernels.layernorm import cuda as ln_cuda
 
     configure_engine_backend("triton")
     settings.configure(layernorm_bwd_path="cuda")

@@ -8,7 +8,7 @@ __version__ = "1.0.0"
 def engine_jit_root():
     """This environment's directory for JIT-built extensions (a ``Path``), or ``None`` without an engine.
 
-    miniworld-engine 3.x caches its JIT-built kernels under ``$XDG_CACHE_HOME/miniworld_engine_jit`` (no ``settings`` to relocate it;
+    foldjet-engine (miniworld-engine 3.x) caches its JIT-built kernels under ``$XDG_CACHE_HOME/foldjet_engine_jit`` (no ``settings`` to relocate it;
     prebuilt kernels ship in the wheel and are looked up first). Torch-extension ``.so`` files, which depend on the interpreter and
     torch, must not be shared between environments of one account ("Python version mismatch"), so they live in a sub-directory
     keyed by the interpreter prefix (see :func:`_separate_engine_jit_cache_per_environment`).
@@ -17,7 +17,7 @@ def engine_jit_root():
     import sys
 
     try:
-        from miniworld_engine.kernels._nvcc import engine_jit_root as _engine_jit_root
+        from foldjet_engine.kernels._nvcc import engine_jit_root as _engine_jit_root
     except ImportError:  # no engine installed: nothing builds kernels
         return None
     tag = hashlib.sha1(sys.prefix.encode()).hexdigest()[:10]  # noqa: S324 - a directory name, not security

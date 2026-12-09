@@ -2,7 +2,7 @@
 
 DiT adaLN-Zero blocks with sliding-window 3D-RoPE attention, a SwiGLU FFN and no atom-pair tensor. The blocks, the FFN and the kernel
 routing are the engine module's. What stays here is a constructor adapter: ``Config.implementation`` takes the MiniWorld
-``ImplementationType`` (``miniworld_engine``), which the engine 3.x module receives as its ``backend`` string (``"cuda"``).
+``ImplementationType`` (``foldjet_engine``), which the engine 3.x module receives as its ``backend`` string (``"cuda"``).
 
 The magnitude-preserving options (``magnitude_preserving`` / ``mp_full`` / ``mp_residual``) and ``use_rotation`` are no longer
 implemented here (no live config sets them): the Config keeps the fields, and the engine refuses them when switched on.
@@ -11,7 +11,7 @@ implemented here (no live config sets them): the Config keeps the fields, and th
 from __future__ import annotations
 
 from miniworld.layers.implementation import ImplementationType, to_engine_impl
-from miniworld_engine.modules import atom_dit as _engine
+from foldjet_engine.modules import atom_dit as _engine
 
 SwiGLUFFN = _engine.SwiGLUFFN
 # engine 2.x ``SWAAtomBlock`` is the engine 3.x ``AtomDiTMiniWorld`` (same block, same parameter names)

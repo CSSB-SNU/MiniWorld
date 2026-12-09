@@ -14,17 +14,17 @@ from pathlib import Path
 import torch
 import torch.nn.functional as F
 import trimul_output_fusion as fusion
-from miniworld_engine import settings
-from miniworld_engine.kernels.layernorm_linear.triton.te_style import (
+from foldjet_engine import settings
+from foldjet_engine.kernels.layernorm_linear.triton.te_style import (
     _te_backward,
     _te_forward,
 )
-from miniworld_engine.kernels.trimul_inproj.triton import bidirectional as bt
-from miniworld_engine.kernels.trimul_inproj.triton.gate_elem import (
+from foldjet_engine.kernels.trimul_inproj.triton import bidirectional as bt
+from foldjet_engine.kernels.trimul_inproj.triton.gate_elem import (
     gate_elem_bwd_ew,
     gate_elem_train,
 )
-from miniworld_engine.modules import BidirectionalTriangleMultiplication
+from foldjet_engine.modules import BidirectionalTriangleMultiplication
 
 settings.configure(force_portable_kernels=True)  # these scripts exercise the portable (Triton) kernel family
 from trimul_fusion_training import BidirFusionA, BidirFusionB

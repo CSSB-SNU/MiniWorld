@@ -11,8 +11,8 @@ from __future__ import annotations
 import torch
 import triton
 import triton.language as tl
-from miniworld_engine.kernels._compile import opaque
-from miniworld_engine.kernels.layernorm_linear.triton.te_style import _ln_materialize
+from foldjet_engine.kernels._compile import opaque
+from foldjet_engine.kernels.layernorm_linear.triton.te_style import _ln_materialize
 
 
 @triton.jit

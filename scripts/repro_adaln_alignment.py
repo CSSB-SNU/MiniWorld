@@ -4,7 +4,7 @@ from pathlib import Path
 
 import torch
 import triton
-from miniworld_engine.kernels.adaln.triton.inference import _adaln_gemm_gate_kernel
+from foldjet_engine.kernels.adaln.triton.inference import _adaln_gemm_gate_kernel
 
 p = argparse.ArgumentParser()
 p.add_argument("--width", type=int, default=128)

@@ -88,7 +88,7 @@ def test_embedder_matches_independent_reference():
 def test_engine_template_path_matches_pytorch():
     emb_pt = AF3TemplateEmbedder(d_pair=D_PAIR, implementation="PYTORCH").cuda().eval()
     emb_en = (
-        AF3TemplateEmbedder(d_pair=D_PAIR, implementation="MINIWORLD_ENGINE")
+        AF3TemplateEmbedder(d_pair=D_PAIR, implementation="FOLDJET_ENGINE")
         .cuda()
         .eval()
     )

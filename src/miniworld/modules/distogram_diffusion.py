@@ -22,7 +22,7 @@ from __future__ import annotations
 
 import torch
 import torch.nn.functional as F
-from foldforge.diffusion import EDMScheduler
+from foldjet.diffusion import EDMScheduler
 from jaxtyping import Bool, Float, Int
 from miniworld.utils.typecheck import typecheck
 from pydantic import BaseModel, Field, model_validator

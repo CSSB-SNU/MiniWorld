@@ -2,7 +2,7 @@
 
 import pytest
 import torch
-from miniworld_engine.modules.primitives import LayerNorm
+from foldjet_engine.modules.primitives import LayerNorm
 
 pytestmark = pytest.mark.skipif(not torch.cuda.is_available(), reason="CUDA required")
 

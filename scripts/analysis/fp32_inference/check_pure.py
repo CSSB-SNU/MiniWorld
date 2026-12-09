@@ -15,13 +15,13 @@ from torch.profiler import ProfilerActivity, profile
 REPO = Path(__file__).resolve().parents[3]
 sys.path[:0] = [str(REPO / "scripts"), str(REPO / "src")]
 import run_miniworld_diffusion_inference as inf  # noqa: E402
-from miniworld_engine import settings  # noqa: E402
+from foldjet_engine import settings  # noqa: E402
 
 torch.set_float32_matmul_precision("highest")
 settings.configure(swa_dit_fused=False, swa_dit_h100_native=False, token_pair_init_fused=False)
-# The engine's input atom encoder hard-codes fused_triton=True (miniworld_engine/modules/input_feature_embedder/module.py:137), so no config reaches it:
+# The engine's input atom encoder hard-codes fused_triton=True (foldjet_engine/modules/input_feature_embedder/module.py:137), so no config reaches it:
 # make every SWAAtomTransformer refuse the fused block -> the per-block PyTorch statements. Runtime patch only; no file is modified.
-from miniworld_engine.modules.swa_atom_transformer import module as _swa_mod  # noqa: E402
+from foldjet_engine.modules.swa_atom_transformer import module as _swa_mod  # noqa: E402
 _swa_mod.SWAAtomTransformer._fused_ok = lambda self, q, c, attention_params: False
 if os.environ.get("MW_ROPE_COMPAT") == "1":   # the pre-2026-10-06 bf16 RoPE angles (docs/known-issues.md); the native H100 kernels refuse them, the PyTorch path takes them
     settings.configure(rope_angles_bf16_compat=True)
@@ -45,7 +45,7 @@ if os.environ.get("MW_PURE_RUN") != "1":
         print(f"\n=== kernels NOT on the PyTorch/cuBLAS allow-list: {len(bad)} names, {sum(bad.values())} launches (total launches {sum(kern.values())}) ===")
         for n, c in sorted(bad.items(), key=lambda x: -x[1]):
             print(f"{c:8d}  {n[:170]}")
-        print("\n=== CALLERS of the non-allow-listed engine kernels (innermost miniworld/foldforge frames) ===")
+        print("\n=== CALLERS of the non-allow-listed engine kernels (innermost miniworld/foldjet frames) ===")
         shown = set()
         for e in prof.events():
             ks = [k.name for k in getattr(e, "kernels", []) if k.name in bad and re.search(r"swa_native|flash_attn|tpi_|cutlass_kernel", k.name)]

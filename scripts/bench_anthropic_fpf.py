@@ -1,4 +1,4 @@
-"""Anthropic FlashPairformer (uplifting-biomolecular-modeling opt_core) vs miniworld-engine vs cuEquivariance.
+"""Anthropic FlashPairformer (uplifting-biomolecular-modeling opt_core) vs foldjet-engine vs cuEquivariance.
 
 Same process, same inputs, same timing method as opt_core's cell tables (CUDA events, warm-up +
 interleaved rounds, median), inference forward only (the opt_core rows are forward-only).
@@ -115,10 +115,10 @@ def row_record(
 # ------------------------------------------------------------------------------------------------------------ triattn
 def run_triattn(L):
     import cuequivariance_torch as cqt
-    from miniworld_engine.kernels.triangle_attention.triton.main import (
+    from foldjet_engine.kernels.triangle_attention.triton.main import (
         triton_triangle_attention_pair_bias,
     )
-    from miniworld_engine.modules import TriangleAttention
+    from foldjet_engine.modules import TriangleAttention
     from opt_core.kernels import triattn as OT
 
     B, N, S, H, D = 1, L, L, 4, 32
@@ -256,7 +256,7 @@ def run_triattn(L):
 # ------------------------------------------------------------------------------------------------------------ trimul
 def run_trimul(L):
     import cuequivariance_torch as cqt
-    from miniworld_engine.modules import TriangleMultiplication
+    from foldjet_engine.modules import TriangleMultiplication
     from opt_core.kernels import trimul as OM
 
     C = 128

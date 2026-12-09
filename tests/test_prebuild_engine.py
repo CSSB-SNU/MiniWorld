@@ -77,7 +77,7 @@ def test_engine_identity_prefers_the_recorded_pin(tmp_path):
         == "c" * 40
     )
     package = (
-        tmp_path / "a" / "b" / "c" / "d" / "miniworld_engine"
+        tmp_path / "a" / "b" / "c" / "d" / "foldjet_engine"
     )  # no git checkout within reach
     package.mkdir(parents=True)
     assert checker.engine_identity(package, "2.2.0", {}) == "version-2.2.0"

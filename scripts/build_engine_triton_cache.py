@@ -13,8 +13,8 @@ from unittest.mock import patch
 
 
 def main(argv=None):
-    from miniworld_engine import cli
-    from miniworld_engine.autotune import derive, native
+    from foldjet_engine import cli
+    from foldjet_engine.autotune import derive, native
 
     parser = argparse.ArgumentParser(add_help=False)
     parser.add_argument(

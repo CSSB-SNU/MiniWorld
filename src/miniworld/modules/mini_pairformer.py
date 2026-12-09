@@ -5,7 +5,7 @@ triangle attention, no single track). Intended as a lightweight pair-only stack.
 
 This is a *model-specific* reduced block, so per the three-layer architecture
 (see the engine's architecture package) it lives in the terminal (MiniWorld), not in
-the engine. It composes ops straight from ``miniworld_engine.modules`` — the engine OWNS
+the engine. It composes ops straight from ``foldjet_engine.modules`` — the engine OWNS
 the backend dispatch (picks the concrete kernel per shape+arch, LayerNorm folded into
 the fused kernel) AND the residual: ``BidirectionalTriangleMultiplication`` adds its
 own ``x + f(x)`` (fused into the kernel epilogue, row-dropout via ``p_drop`` applied
@@ -20,7 +20,7 @@ from miniworld.layers.implementation import (
     InvalidImplementationError,
 )
 from jaxtyping import Bool, Float
-from miniworld_engine.modules import (
+from foldjet_engine.modules import (
     AttentionPairBias,
     BidirectionalTriangleMultiplication,
     Transition,
@@ -32,15 +32,15 @@ from typing_extensions import Self
 
 
 def _to_engine_impl(impl: ImplementationType) -> str:
-    """Map MiniWorld's public impl selector to the miniworld-engine one.
+    """Map MiniWorld's public impl selector to the foldjet-engine one.
 
-    Only PYTORCH and MINIWORLD_ENGINE are valid for the mini modules; CUEQUIVARIANCE has
-    no miniworld-engine equivalent for these ops and errors (honest dispatch — no silent
+    Only PYTORCH and FOLDJET_ENGINE are valid for the mini modules; CUEQUIVARIANCE has
+    no foldjet-engine equivalent for these ops and errors (honest dispatch — no silent
     reroute).
     """
     if impl == ImplementationType.PYTORCH:
         return "pytorch"
-    if impl == ImplementationType.MINIWORLD_ENGINE:
+    if impl == ImplementationType.FOLDJET_ENGINE:
         return "cuda"
     raise InvalidImplementationError(impl)
 

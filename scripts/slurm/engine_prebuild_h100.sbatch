@@ -7,7 +7,7 @@
 #   JOBS=2 sbatch scripts/slurm/engine_prebuild_h100.sbatch --mode infer
 #
 # The log lands next to where you submitted (engine-prebuild-<job id>.log); the cache is the environment's own
-# (~/.cache/miniworld_engine_jit/py310-<env hash>, see src/miniworld/__init__.py), so every later job on any H100 node reuses it.
+# (~/.cache/foldjet_engine_jit/py310-<env hash>, see src/miniworld/__init__.py), so every later job on any H100 node reuses it.
 #SBATCH --job-name=engine-prebuild
 #SBATCH --partition=h100
 #SBATCH --account=cssb

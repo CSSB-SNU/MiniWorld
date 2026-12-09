@@ -654,7 +654,7 @@ def train(  # noqa: PLR0912, PLR0915
         client.logger.info("[memprof] hooks installed (diffusion children + trunk)")
 
     # Autotune cache-BUILD mode (guarded, off by default). train.capture_cache=true (+ set
-    # MINIWORLD_RUN_AUTOTUNE=1 to unlock the full grid) installs the capture hook so the warmup
+    # FOLDJET_ENGINE_RUN_AUTOTUNE=1 to unlock the full grid) installs the capture hook so the warmup
     # fwd/bwd records the winning triton config per (op,dtype,bucket) — with the fork+SIGKILL
     # compile-timeout guard so register-spill "monster" configs (5-20 min ptxas at 768) get
     # killed at 60s instead of stalling the run. Then flush the cache and exit WITHOUT training.
@@ -665,7 +665,7 @@ def train(  # noqa: PLR0912, PLR0915
     # prebuilt cache. (capture.install patches _bench too — harmless overhead, never flushed.)
     _compile_timeout = cfg.train.compile_timeout
     if _capture_cache or _compile_timeout:
-        raise NotImplementedError("miniworld_engine.autotune (Triton autotune capture / compile-timeout guard) does not exist in miniworld-engine 3.x")
+        raise NotImplementedError("foldjet_engine.autotune (Triton autotune capture / compile-timeout guard) does not exist in foldjet-engine (miniworld-engine 3.x)")
 
         capture.install()
         client.logger.info(
@@ -686,7 +686,7 @@ def train(  # noqa: PLR0912, PLR0915
         )
 
     if _capture_cache:
-        raise NotImplementedError("miniworld_engine.autotune (Triton autotune capture / compile-timeout guard) does not exist in miniworld-engine 3.x")
+        raise NotImplementedError("foldjet_engine.autotune (Triton autotune capture / compile-timeout guard) does not exist in foldjet-engine (miniworld-engine 3.x)")
 
         capture.flush(top_k=5)
         client.logger.info(

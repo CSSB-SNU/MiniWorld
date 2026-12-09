@@ -22,9 +22,9 @@ def main():
     parser.add_argument("--profile", action="store_true")
     parser.add_argument("--ln-partial", type=Path, help="Experimental A/B config report")
     args = parser.parse_args()
-    import miniworld_engine
+    import foldjet_engine
     import torch
-    from miniworld_engine.autotune import cache
+    from foldjet_engine.autotune import cache
     from omegaconf import OmegaConf
 
     if args.ln_partial:
@@ -60,7 +60,7 @@ def main():
             tensor.backward(gradient)
 
     report = dict(
-        engine_file=miniworld_engine.__file__,
+        engine_file=foldjet_engine.__file__,
         gpu=torch.cuda.get_device_name(),
         torch=torch.__version__,
         config=conf.model_dump(),

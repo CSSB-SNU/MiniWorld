@@ -21,7 +21,7 @@ from __future__ import annotations
 from typing import Literal, cast
 
 import torch
-from foldforge.diffusion import (
+from foldjet.diffusion import (
     AF3Solver,
     EDMScheduler,
     EuclideanDiffuser,

@@ -161,7 +161,7 @@ def _reinit_param_inplace(model: nn.Module, name: str) -> None:
     )
     # The engine's Linear (MiniWorld's ``Linear`` subclasses it): the engine modules the model holds (token DiT, SWA atom
     # transformer) carry the same ``init`` recipe.
-    from miniworld_engine.modules.primitives import (
+    from foldjet_engine.modules.primitives import (
         Linear as ProjectLinear,
     )
 

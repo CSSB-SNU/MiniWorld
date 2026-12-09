@@ -879,7 +879,7 @@ source_paths += [
 source_paths += [
     ROOT / "runs/trimul_ln_only_save_20260921/ln_save_core.py",
     ROOT
-    / "runs/trimul_sm90_parity_20260917/engine/src/miniworld_engine/kernels/trimul_inproj/triton/contract.py",
+    / "runs/trimul_sm90_parity_20260917/engine/src/foldjet_engine/kernels/trimul_inproj/triton/contract.py",
     ROOT / "runs/anthropic_b7b12_fusion_20260920/training_forward_adapter.py",
     ROOT / "runs/anthropic_ln_equal_saves_20260919/core_saved.py",
     ROOT

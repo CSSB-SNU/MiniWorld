@@ -9,12 +9,12 @@ import time
 from pathlib import Path
 
 import torch
-from miniworld_engine.modules import (
+from foldjet_engine.modules import (
     Transition,
     TriangleAttention,
     TriangleMultiplication,
 )
-from miniworld_engine.modules.triangle_multiplication import (
+from foldjet_engine.modules.triangle_multiplication import (
     BidirectionalTriangleMultiplication,
 )
 

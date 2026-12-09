@@ -1,6 +1,6 @@
 """Slim inference solver.
 
-Same math as :class:`foldforge.diffusion.decoupled_xpred.solver.XPredDecoupledSolver`,
+Same math as :class:`foldjet.diffusion.decoupled_xpred.solver.XPredDecoupledSolver`,
 but:
 
   - Sigmas, c_in, gamma etc. are looked up from the prebuilt
@@ -21,7 +21,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Literal
 
 import torch
-from foldforge.diffusion.base.solver import (
+from foldjet.diffusion.base.solver import (
     _chain_count,
     _expand_to_batch,
 )
@@ -31,10 +31,10 @@ from miniworld.utils.structure.align import weighted_align
 from miniworld.utils.structure.se3 import apply_chain_rt, sample_rigid
 
 if TYPE_CHECKING:
-    from foldforge.diffusion.decoupled_xpred.scheduler import (
+    from foldjet.diffusion.decoupled_xpred.scheduler import (
         DecoupledXPredScheduler,
     )
-    from foldforge.diffusion.decoupled_xpred.solver import (
+    from foldjet.diffusion.decoupled_xpred.solver import (
         XPredDecoupledSolver,
     )
 

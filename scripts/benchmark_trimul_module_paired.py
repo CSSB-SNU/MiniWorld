@@ -13,9 +13,9 @@ def main():
     a = p.parse_args()
     import torch
     from check_trimul_f567_runtime import paired
-    from miniworld_engine.autotune import cache
-    from miniworld_engine.kernels.layernorm_linear.triton import te_style as te
-    from miniworld_engine.kernels.trimul_inproj.triton import bidirectional as bd
+    from foldjet_engine.autotune import cache
+    from foldjet_engine.kernels.layernorm_linear.triton import te_style as te
+    from foldjet_engine.kernels.trimul_inproj.triton import bidirectional as bd
     from omegaconf import OmegaConf
 
     spec = importlib.util.spec_from_file_location(

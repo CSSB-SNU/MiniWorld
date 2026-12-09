@@ -6,7 +6,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PKG = ROOT / ".pixi/envs/cu128/lib/python3.10/site-packages/miniworld_engine"
+PKG = ROOT / ".pixi/envs/cu128/lib/python3.10/site-packages/foldjet_engine"
 OUT = ROOT / "docs/archive/trimul-fusion"
 NS = "http://www.w3.org/2000/svg"
 ET.register_namespace("", NS)
@@ -452,7 +452,7 @@ lines(
 text(
     36,
     1946,
-    "Source: installed miniworld_engine / cu128   ·   상세 근거와 SHA-256: docs/archive/trimul-fusion/inference.md + inference-sources.json",
+    "Source: installed foldjet_engine / cu128   ·   상세 근거와 SHA-256: docs/archive/trimul-fusion/inference.md + inference-sources.json",
     15,
     "#60728a",
 )

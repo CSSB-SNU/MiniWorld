@@ -11,7 +11,7 @@ from __future__ import annotations
 import torch
 from miniworld.layers.implementation import to_engine_impl
 from jaxtyping import Bool, Float, Int
-from miniworld_engine.modules import InputFeatureEmbedder as EngineInputFeatureEmbedder
+from foldjet_engine.modules import InputFeatureEmbedder as EngineInputFeatureEmbedder
 from miniworld.utils.typecheck import typecheck
 
 from miniworld.configs import SharedConfig
@@ -26,7 +26,7 @@ from miniworld.modules.input_embedder import InputFeatureEmbedder
 
 
 class ESMFold2InputAtomAttentionEncoder(EngineInputFeatureEmbedder):
-    """Input atom encoder without atom pair bias: the engine's ``InputFeatureEmbedder`` (``miniworld_engine.modules``).
+    """Input atom encoder without atom pair bias: the engine's ``InputFeatureEmbedder`` (``foldjet_engine.modules``).
 
     Atom single features condition a sliding-window (or global) 3D-RoPE atom transformer -- the SWA atom DiT's fused CUDA block where
     its contract holds -- followed by an affine-free terminal RMSNorm and the mean over each token's atoms. The parameter names are

@@ -6,8 +6,8 @@ from types import SimpleNamespace
 
 import pytest
 import torch
-from foldforge.diffusion import EDMScheduler, EuclideanDiffuser
-from foldforge.diffusion.geometry.alignment import weighted_align
+from foldjet.diffusion import EDMScheduler, EuclideanDiffuser
+from foldjet.diffusion.geometry.alignment import weighted_align
 
 ROOT = Path(__file__).resolve().parents[1]
 

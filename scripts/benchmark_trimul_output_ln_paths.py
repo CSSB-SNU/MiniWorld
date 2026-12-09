@@ -11,8 +11,8 @@ def main():
     args = p.parse_args()
     import torch
     from check_trimul_f567_runtime import capture, paired
-    from miniworld_engine.autotune.shape_key import both_key
-    from miniworld_engine.kernels.layernorm_linear.triton import mmajor_bwd as mod
+    from foldjet_engine.autotune.shape_key import both_key
+    from foldjet_engine.kernels.layernorm_linear.triton import mmajor_bwd as mod
 
     torch.manual_seed(67)
     reports = []

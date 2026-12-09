@@ -1,6 +1,6 @@
 import torch
 from jaxtyping import Bool, Float
-from miniworld_engine.modules import (
+from foldjet_engine.modules import (
     AttentionPairBias,
     BidirectionalTriangleMultiplication,
     Transition,
@@ -42,7 +42,7 @@ class PairformerBlock(nn.Module):
         if use_bidirectional_trimul:
             # Single block computing outgoing+incoming together. bidir has no
             # cuequivariance backend, so implementation=CUEQUIVARIANCE will error
-            # here (honest dispatch — no silent reroute to miniworld_engine).
+            # here (honest dispatch — no silent reroute to foldjet_engine).
             self.tri_multi = BidirectionalTriangleMultiplication(
                 d_pair=d_pair,
                 backend=to_engine_impl(implementation),
@@ -80,14 +80,14 @@ class PairformerBlock(nn.Module):
                 backend=to_engine_impl(implementation),
                 p_drop=p_drop,
             )
-        # residual + drop_row/drop_col are OWNED by the miniworld_engine modules now (unconditional
+        # residual + drop_row/drop_col are OWNED by the foldjet_engine modules now (unconditional
         # residual fused into the kernel epilogue for trimul; explicit residual for triangle
         # attention). Dropout is passed via p_drop and applied in-module only during self.training —
         # trimul & tri_atten_starting use drop_row (dim=1), tri_atten_ending uses drop_col (dim=2).
         # The block just calls module(pair, mask); no external `pair + drop(...)` wrapper (that would
         # un-fuse the residual and lose the speed win).
         # Transition has no cuequivariance backend: implementation=CUEQUIVARIANCE
-        # errors here (honest dispatch — no silent reroute to miniworld_engine).
+        # errors here (honest dispatch — no silent reroute to foldjet_engine).
         self.transition_pair = Transition(
             d_pair,
             backend=to_engine_impl(implementation),
@@ -206,7 +206,7 @@ class PairformerBlock(nn.Module):
 
 def _parallel_residual(x: torch.Tensor, outs: list[torch.Tensor]) -> torch.Tensor:
     """x + sum_i (y_i - x): the engine's parallel residual (the CUDA sum on H100, fp32 and one rounding; the same in torch elsewhere)."""
-    from miniworld_engine.modules.residual import parallel_residual
+    from foldjet_engine.modules.residual import parallel_residual
 
     return parallel_residual(x, *outs)
 

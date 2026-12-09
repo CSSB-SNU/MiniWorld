@@ -7,8 +7,8 @@ import json
 from pathlib import Path
 
 import torch
-from miniworld_engine.autotune import cache, cache_status
-from miniworld_engine.autotune.configs import configs_for
+from foldjet_engine.autotune import cache, cache_status
+from foldjet_engine.autotune.configs import configs_for
 
 parser = argparse.ArgumentParser()
 parser.add_argument("inputs", nargs="+", type=Path)
@@ -87,11 +87,11 @@ import importlib
 import json
 from pathlib import Path
 
-from miniworld_engine.autotune.native import tensor_key
-from miniworld_engine.kernels.drivers import trimul_inproj as driver
+from foldjet_engine.autotune.native import tensor_key
+from foldjet_engine.kernels.drivers import trimul_inproj as driver
 
 module = importlib.import_module(
-    "miniworld_engine.kernels.trimul_inproj.cute.masked_front"
+    "foldjet_engine.kernels.trimul_inproj.cute.masked_front"
 )
 captured = []
 

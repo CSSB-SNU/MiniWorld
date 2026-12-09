@@ -49,7 +49,7 @@ from pathlib import Path
 from typing import Any
 
 import torch
-from miniworld_engine.modules import (
+from foldjet_engine.modules import (
     AugmentedAttentionPairBias,
 )
 

@@ -21,10 +21,10 @@ parser.add_argument("--memory-only", action="store_true")
 parser.add_argument("--output", required=True)
 parser.add_argument("--engine-backward", choices=["triton", "cute"], default="triton")
 args = parser.parse_args()
-from miniworld_engine import settings
+from foldjet_engine import settings
 
 settings.configure(transition_large_d_training=args.engine_backward)
-from miniworld_engine.modules import Transition
+from foldjet_engine.modules import Transition
 
 path = Path(args.output)
 path.parent.mkdir(parents=True, exist_ok=True)

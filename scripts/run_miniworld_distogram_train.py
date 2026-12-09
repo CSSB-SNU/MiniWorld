@@ -910,13 +910,13 @@ def train(  # noqa: PLR0912, PLR0915
         return
 
     # Autotune cache-BUILD mode (guarded, off by default). With train.capture_cache=true (and
-    # MINIWORLD_RUN_AUTOTUNE=1 to unlock the full grid), install the capture hook so the
+    # FOLDJET_ENGINE_RUN_AUTOTUNE=1 to unlock the full grid), install the capture hook so the
     # warmup fwd/bwd sweep records the winning triton config per (op,dtype,bucket) — with
     # the fork+SIGKILL compile-timeout guard so monster configs can't stall — then flush
     # the cache and exit WITHOUT training. Used to pre-fill the 768-token (2x crop) shapes.
     _capture_cache = cfg.train.capture_cache
     if _capture_cache:
-        raise NotImplementedError("miniworld_engine.autotune (Triton autotune capture / compile-timeout guard) does not exist in miniworld-engine 3.x")
+        raise NotImplementedError("foldjet_engine.autotune (Triton autotune capture / compile-timeout guard) does not exist in foldjet-engine (miniworld-engine 3.x)")
 
         capture.install()
         client.logger.info(
@@ -926,7 +926,7 @@ def train(  # noqa: PLR0912, PLR0915
     _warmup_bucket_shapes(client, cfg)
 
     if _capture_cache:
-        raise NotImplementedError("miniworld_engine.autotune (Triton autotune capture / compile-timeout guard) does not exist in miniworld-engine 3.x")
+        raise NotImplementedError("foldjet_engine.autotune (Triton autotune capture / compile-timeout guard) does not exist in foldjet-engine (miniworld-engine 3.x)")
 
         capture.flush(top_k=5)
         client.logger.info(

@@ -7,7 +7,7 @@ bf16 module path.
 import pytest
 import torch
 from miniworld.layers.implementation import ImplementationType
-from miniworld_engine.kernels.integrations import bias_only_dit, bias_only_dit_train
+from foldjet_engine.kernels.integrations import bias_only_dit, bias_only_dit_train
 from settings_helpers import override_setting
 
 from miniworld.modules.bias_only_token_dit import BiasOnlyTokenDiT
@@ -23,7 +23,7 @@ def _dit(dtype):
     torch.manual_seed(0)
     dit = BiasOnlyTokenDiT(
         BiasOnlyTokenDiT.Config(
-            n_block=2, implementation=ImplementationType.MINIWORLD_ENGINE
+            n_block=2, implementation=ImplementationType.FOLDJET_ENGINE
         )
     ).cuda()
     with torch.no_grad():  # to_out / to_bias start at zero: randomise everything

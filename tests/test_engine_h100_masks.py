@@ -2,8 +2,8 @@
 
 import pytest
 import torch
-from miniworld_engine.modules.exceptions import ImplementationType
-from miniworld_engine.modules.triangle_multiplication import (
+from foldjet_engine.modules.exceptions import ImplementationType
+from foldjet_engine.modules.triangle_multiplication import (
     BidirectionalTriangleMultiplication,
     TriangleMultiplication,
 )

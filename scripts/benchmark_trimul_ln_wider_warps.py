@@ -12,8 +12,8 @@ def main():
     args = p.parse_args()
     import torch
     import triton
-    from miniworld_engine.autotune.shape_key import both_key, pack
-    from miniworld_engine.kernels.layernorm_linear.triton import mmajor_bwd as mod
+    from foldjet_engine.autotune.shape_key import both_key, pack
+    from foldjet_engine.kernels.layernorm_linear.triton import mmajor_bwd as mod
 
     reports = []
     for length in [384, 768]:

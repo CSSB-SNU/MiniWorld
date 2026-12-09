@@ -21,7 +21,7 @@ import torch
 import torch.nn.functional as F
 from miniworld.layers.implementation import ImplementationType, to_engine_impl
 from jaxtyping import Bool, Float, Int
-from miniworld_engine.modules import LayerNorm
+from foldjet_engine.modules import LayerNorm
 from miniworld.utils.typecheck import typecheck
 from torch import nn
 
@@ -39,7 +39,7 @@ def _engine_batch_limit(capability: tuple[int, int]) -> int:
     if capability == (9, 0):
         return sys.maxsize
     if capability == (10, 0):
-        from miniworld_engine.kernels.integrations.trimul_b200 import MAX_BATCH
+        from foldjet_engine.kernels.integrations.trimul_b200 import MAX_BATCH
 
         return MAX_BATCH
     return 1
@@ -99,7 +99,7 @@ class AF3TemplateEmbedder(nn.Module):
         dgram_bins: int = 39,
         dropout_prob: float = 0.25,
         out_init: str = "default",
-        implementation: str = "MINIWORLD_ENGINE",
+        implementation: str = "FOLDJET_ENGINE",
         legacy_interchain: bool = False,
     ) -> None:
         super().__init__()
@@ -141,7 +141,7 @@ class AF3TemplateEmbedder(nn.Module):
         self.proj_bb_mask = Linear(1, num_channels, bias=False, init="default")
 
         # Pair-only trunk per template. MiniPairformer is trimul + transition (NO
-        # triangle attention), routed through miniworld-engine — same backend as the
+        # triangle attention), routed through foldjet-engine — same backend as the
         # main trunk, so the template stack carries no cuequivariance dependency.
         self.template_pairformer = MiniPairformer(
             MiniPairformer.Config(
@@ -149,7 +149,7 @@ class AF3TemplateEmbedder(nn.Module):
                 n_block=n_block,
                 n_checkpoint_segments=n_checkpoint_segments,
                 p_drop=dropout_prob,
-                # miniworld-engine whole-op by default; "PYTORCH" swaps in the eager
+                # foldjet-engine whole-op by default; "PYTORCH" swaps in the eager
                 # reference. Set via TemplateEmbedderConfig.implementation.
                 implementation=ImplementationType[implementation],
             ),
@@ -174,7 +174,7 @@ class AF3TemplateEmbedder(nn.Module):
         capability = torch.cuda.get_device_capability() if torch.cuda.is_available() else (0, 0)
         self._batch_templates = (
             capability in ((10, 0), (9, 0))
-            and ImplementationType[implementation] == ImplementationType.MINIWORLD_ENGINE
+            and ImplementationType[implementation] == ImplementationType.FOLDJET_ENGINE
             and num_channels == 64
         )
         self._batch_limit = (
@@ -195,7 +195,7 @@ class AF3TemplateEmbedder(nn.Module):
 
         Each of the ``N_temp`` templates is embedded through the per-template trunk
         SEPARATELY (Python loop over a fixed ``N_temp``) rather than folded into the
-        batch dim: the trunk is a miniworld-engine MiniPairformer whose bidirectional
+        batch dim: the trunk is a foldjet-engine MiniPairformer whose bidirectional
         trimul kernel only supports batch size 1, so the template axis cannot be folded
         into B. ``N_temp`` is static, so the unrolled loop stays CUDA-graph capturable.
 

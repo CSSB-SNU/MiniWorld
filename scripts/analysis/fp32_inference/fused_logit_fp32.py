@@ -18,7 +18,7 @@ import torch.nn.functional as F
 REPO = Path(__file__).resolve().parents[3]
 sys.path[:0] = [str(REPO / "scripts"), str(REPO / "src")]
 import run_miniworld_diffusion_inference as inf  # noqa: E402
-from miniworld_engine.kernels.bias_only_dit.cuda import runner as R  # noqa: E402
+from foldjet_engine.kernels.bias_only_dit.cuda import runner as R  # noqa: E402
 
 ON = os.environ.get("MW_LOGIT_FP32") == "1"
 if ON:

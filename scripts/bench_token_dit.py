@@ -64,7 +64,7 @@ def main():
     torch.set_float32_matmul_precision(
         "medium"
     )  # as the trainer does (TF32 for fp32 GEMMs)
-    impl = ImplementationType("miniworld_engine")
+    impl = ImplementationType("foldjet_engine")
     torch.manual_seed(0)
     A, B, L = args.A, 1, args.L
     single0 = torch.randn(A, B, L, 768, device=dev)

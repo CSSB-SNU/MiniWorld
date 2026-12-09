@@ -144,8 +144,8 @@ def test_v200_configs_compose_and_select_bias_only():
 
 def test_the_block_is_the_engine_block_and_keeps_its_keys():
     """The engine's TokenDiTMiniWorldBiasOnly (its fused CUDA paths) with the same parameter names as before."""
-    from miniworld_engine.kernels.integrations import bias_only_dit_train
-    from miniworld_engine.modules import TokenDiTMiniWorldBiasOnly
+    from foldjet_engine.kernels.integrations import bias_only_dit_train
+    from foldjet_engine.modules import TokenDiTMiniWorldBiasOnly
 
     dit = _dit()
     blk = dit.blocks[0]

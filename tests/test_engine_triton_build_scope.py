@@ -8,8 +8,8 @@ import pytest
 
 @pytest.mark.parametrize("selected", [False, True])
 def test_triton_driver_scope(monkeypatch, selected):
-    from miniworld_engine import cli
-    from miniworld_engine.autotune import derive, native
+    from foldjet_engine import cli
+    from foldjet_engine.autotune import derive, native
 
     filename = (
         Path(__file__).resolve().parents[1] / "scripts/build_engine_triton_cache.py"

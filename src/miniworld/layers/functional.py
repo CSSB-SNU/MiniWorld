@@ -4,7 +4,7 @@ import math
 
 import torch
 from jaxtyping import Float
-from miniworld_engine.modules.functional import (  # noqa: F401 -- the engine's gates, re-exported
+from foldjet_engine.modules.functional import (  # noqa: F401 -- the engine's gates, re-exported
     sigmoid_gate,
     swish_gate,
 )

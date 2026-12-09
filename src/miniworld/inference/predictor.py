@@ -36,10 +36,10 @@ from miniworld.inference.cache import (
 from miniworld.inference.solver import sample_trajectory
 
 if TYPE_CHECKING:
-    from foldforge.diffusion.decoupled_xpred.scheduler import (
+    from foldjet.diffusion.decoupled_xpred.scheduler import (
         DecoupledXPredScheduler,
     )
-    from foldforge.diffusion.decoupled_xpred.solver import (
+    from foldjet.diffusion.decoupled_xpred.solver import (
         XPredDecoupledSolver,
     )
 
@@ -130,7 +130,7 @@ class Predictor:
         num_steps: int,
         start_sigma_y: float | None,
     ) -> StepSchedule:
-        from foldforge.diffusion.decoupled_xpred.solver import (
+        from foldjet.diffusion.decoupled_xpred.solver import (
             XPredDecoupledSolver,
         )
 

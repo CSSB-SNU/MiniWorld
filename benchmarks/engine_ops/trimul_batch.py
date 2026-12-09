@@ -46,7 +46,7 @@ def main() -> None:
     parser.add_argument("--engine-setting", action="append", default=[], metavar="KEY=VALUE")
     args = parser.parse_args()
 
-    from miniworld_engine.kernels.trimul_inproj.cuda import b200_infer, b200_train
+    from foldjet_engine.kernels.trimul_inproj.cuda import b200_infer, b200_train
 
     apply_engine_settings(args.engine_setting)
     print(header("trimul_batch"), flush=True)

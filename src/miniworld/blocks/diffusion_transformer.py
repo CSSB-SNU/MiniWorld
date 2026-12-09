@@ -18,7 +18,7 @@ from typing import TypeVar
 import torch
 from miniworld.layers.implementation import ImplementationType, to_engine_impl
 from jaxtyping import Bool, Float
-from miniworld_engine.modules import AugmentedAttentionPairBias, TokenDiTMiniWorld, TokenDiTProtenix
+from foldjet_engine.modules import AugmentedAttentionPairBias, TokenDiTMiniWorld, TokenDiTProtenix
 from miniworld.utils.typecheck import typecheck
 from pydantic import BaseModel
 from torch import nn

@@ -6,10 +6,10 @@ engine's, built from the architecture ``ImplementationType`` (a constructor adap
 import torch
 import torch.nn as nn
 from miniworld.layers.implementation import ImplementationType, to_engine_impl
-from miniworld_engine.modules import norm as _engine_norm
-from miniworld_engine.modules import primitives as _modules_primitives
-from miniworld_engine.modules.norm import _Fp32ParamsMixin  # noqa: F401 -- re-exported
-from miniworld_engine.modules.primitives import (  # noqa: F401 -- re-exported
+from foldjet_engine.modules import norm as _engine_norm
+from foldjet_engine.modules import primitives as _modules_primitives
+from foldjet_engine.modules.norm import _Fp32ParamsMixin  # noqa: F401 -- re-exported
+from foldjet_engine.modules.primitives import (  # noqa: F401 -- re-exported
     Dropout,
     InitType,
     _trunc_normal_init,
@@ -38,7 +38,7 @@ def convert_linears_to_mp(
     zero-init under MP). Bias is preserved if present.
 
     Any module exposing ``self.implementation`` (e.g. ``Transition``) is forced
-    onto the PyTorch path, because its miniworld_engine kernel consumes raw ``.weight`` and
+    onto the PyTorch path, because its foldjet_engine kernel consumes raw ``.weight`` and
     would bypass MPLinear's on-use normalization. Returns the number of layers
     converted. Intended for the diffusion module only (never the frozen trunk).
     """
@@ -74,7 +74,7 @@ _shape_t = int | list[int] | Size
 
 def _layernorm_impl(implementation: ImplementationType) -> str:
     """The engine backend for an architecture ``ImplementationType``: cuEquivariance supplies no standalone LayerNorm kernel, so
-    its model backend runs the PyTorch reference (as before); ``miniworld_engine`` is the engine's ``miniworld`` (auto-routing)."""
+    its model backend runs the PyTorch reference (as before); ``foldjet_engine`` is the engine's ``miniworld`` (auto-routing)."""
     implementation = ImplementationType(implementation)
     if implementation == ImplementationType.CUEQUIVARIANCE:
         return "pytorch"

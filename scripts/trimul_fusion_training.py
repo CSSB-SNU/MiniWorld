@@ -4,7 +4,7 @@ retained. Imported only by the isolated comparison harness.
 """
 
 import torch
-from miniworld_engine.kernels.trimul_inproj.triton.bidirectional import (
+from foldjet_engine.kernels.trimul_inproj.triton.bidirectional import (
     _BidirBackHalfTriton,
     bidir_front_triton,
     packed_forward,

@@ -1,7 +1,7 @@
 import torch
 from miniworld.layers.implementation import ImplementationType, to_engine_impl
 from jaxtyping import Bool, Float, Int
-from miniworld_engine.modules import (
+from foldjet_engine.modules import (
     MSAPairWeightedAveraging,
     OuterProductMean,
     Transition,
@@ -53,7 +53,7 @@ class MSAPairformerBlock(nn.Module):
             )
             self.transition_msa = Transition(d_msa)
 
-        # Pair stack. residual + drop_row/drop_col are OWNED by the miniworld_engine modules now
+        # Pair stack. residual + drop_row/drop_col are OWNED by the foldjet_engine modules now
         # (unconditional residual, fused into the kernel epilogue for trimul); dropout is passed via
         # p_drop and applied in-module only during self.training (trimul & tri_atten_starting use
         # drop_row dim=1, tri_atten_ending uses drop_col dim=2). No external `pair + drop(...)`.
@@ -84,7 +84,7 @@ class MSAPairformerBlock(nn.Module):
             p_drop=p_drop_pair,
         )
         # Transition has no cuequivariance backend: implementation=CUEQUIVARIANCE
-        # errors here (honest dispatch — no silent reroute to miniworld_engine).
+        # errors here (honest dispatch — no silent reroute to foldjet_engine).
         self.transition_pair = Transition(
             d_pair,
             backend=to_engine_impl(implementation),
@@ -145,7 +145,7 @@ class MSAPairformer(nn.Module):
         p_drop_pair : float
             Dropout probability for pair stack.
         implementation : ImplementationType
-            Implementation to use for miniworld_engine-supported layers.
+            Implementation to use for foldjet_engine-supported layers.
         n_block : int
             Number of blocks.
         n_checkpoint_segments : int, optional
@@ -263,7 +263,7 @@ class MSAModuleBlock(nn.Module):
                 backend=to_engine_impl(implementation),
             )
 
-        # residual + drop_row/drop_col owned by the miniworld_engine modules; dropout passed via
+        # residual + drop_row/drop_col owned by the foldjet_engine modules; dropout passed via
         # p_drop, applied in-module only during self.training. No external `pair + drop(...)`.
         self.tri_multi_outgoing = TriangleMultiplication(
             d_pair=d_pair,

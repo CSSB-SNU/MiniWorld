@@ -2,7 +2,7 @@
 
 ``torch.optim.Optimizer.state_dict()`` keys the per-parameter state (Adam ``exp_avg`` / ``exp_avg_sq`` / ``step``) by the parameter's
 POSITION in the optimizer's groups, i.e. by the model's ``parameters()`` order, which is the order the modules registered them in.
-miniworld-engine 3.x registers some parameters in another order than 2.4.x did (the bias-only attention: ``ada_ln_in, to_value, to_gate,
+foldjet-engine (miniworld-engine 3.x) registers some parameters in another order than 2.4.x did (the bias-only attention: ``ada_ln_in, to_value, to_gate,
 ln_pair, to_bias, ...`` instead of ``ada_ln_in, ln_pair, to_bias, to_value, ...``); the state-dict KEYS and shapes are unchanged, so
 the weights load by name, but an optimizer checkpoint written under the old order would hand every moved parameter the moments of
 another one (a shape error at the first step, or silent corruption when the shapes agree).

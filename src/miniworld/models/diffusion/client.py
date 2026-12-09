@@ -22,7 +22,7 @@ from typing import TYPE_CHECKING, Any, Literal, cast
 
 import numpy as np
 import torch
-from foldforge.diffusion import (
+from foldjet.diffusion import (
     AF3Solver,
     EDMScheduler,
     EuclideanDiffuser,

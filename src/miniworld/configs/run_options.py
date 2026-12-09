@@ -25,4 +25,4 @@ class RunOptions(BaseModel):
     adaln_fwd: str = ""
     """Forward mode of the Triton AdaLN training kernel (``cublas`` routes its GEMM to cuBLAS); empty keeps the engine's choice."""
     engine_settings: dict[str, Any] = Field(default_factory=dict)
-    """Fields of ``miniworld_engine.settings.Settings`` applied before the model is built."""
+    """Fields of ``foldjet_engine.settings.Settings`` applied before the model is built."""

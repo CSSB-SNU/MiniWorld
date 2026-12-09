@@ -6,7 +6,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[3]
 sys.path[:0] = [str(REPO / "scripts"), str(REPO / "src")]
 import run_miniworld_diffusion_inference as inf  # noqa: E402
-from miniworld_engine import settings  # noqa: E402
+from foldjet_engine import settings  # noqa: E402
 
 settings.configure(rope_angles_bf16_compat=True)
 _Client = inf.Client

@@ -8,16 +8,16 @@ import sys
 from pathlib import Path
 
 import torch
-from miniworld_engine import settings
-from miniworld_engine.autotune import cache
-from miniworld_engine.kernels.layernorm_linear.triton.te_style import (
+from foldjet_engine import settings
+from foldjet_engine.autotune import cache
+from foldjet_engine.kernels.layernorm_linear.triton.te_style import (
     _ln_materialize,
     _te_forward,
 )
-from miniworld_engine.kernels.trimul_inproj.triton import bidirectional as bt
-from miniworld_engine.kernels.trimul_inproj.triton.gate_elem import gate_elem_train
-from miniworld_engine.kernels.trimul_inproj.triton.output_fused import output_f567_train
-from miniworld_engine.modules import BidirectionalTriangleMultiplication
+from foldjet_engine.kernels.trimul_inproj.triton import bidirectional as bt
+from foldjet_engine.kernels.trimul_inproj.triton.gate_elem import gate_elem_train
+from foldjet_engine.kernels.trimul_inproj.triton.output_fused import output_f567_train
+from foldjet_engine.modules import BidirectionalTriangleMultiplication
 
 settings.configure(force_portable_kernels=True)  # these scripts exercise the portable (Triton) kernel family
 

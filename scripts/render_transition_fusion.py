@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 ENGINE = ROOT / "runs/trimul_sm90_parity_20260917/engine"
-PKG = ENGINE / "src/miniworld_engine"
+PKG = ENGINE / "src/foldjet_engine"
 RECORD = ENGINE / "docs/records/transition-segmented-small-20260918"
 DOC = ROOT / "docs/archive/transition-fusion"
 NS = "http://www.w3.org/2000/svg"

@@ -285,14 +285,14 @@ def describe(task: dict) -> str:
 def cache_roots() -> list[Path]:
     """Where JIT builds land: this environment's engine JIT root (miniworld's per-environment logic), torch's
     TORCH_EXTENSIONS_DIR (set by ``import miniworld`` unless the run set it), and the engine's ``settings.engine_jit_root()``."""
-    from miniworld_engine import settings
+    from foldjet_engine import settings
 
     import miniworld  # noqa: F401 -- sets engine_jit_root and TORCH_EXTENSIONS_DIR for this environment
     from miniworld import engine_jit_root
 
     roots = [engine_jit_root(), settings.engine_jit_root()]
     try:  # the engine's own list where it has one (e726bf7f and later)
-        from miniworld_engine.kernels._nvcc import cache_roots as engine_cache_roots
+        from foldjet_engine.kernels._nvcc import cache_roots as engine_cache_roots
 
         roots += list(engine_cache_roots())
     except ImportError:
@@ -363,7 +363,7 @@ class _Runner:
         torch.cuda.set_device(0)
         self.device = torch.device("cuda", 0)
         self._patch_lock_waits()
-        from miniworld_engine import settings
+        from foldjet_engine import settings
 
         self.settings = settings
         self.baseline = settings.current()
@@ -374,7 +374,7 @@ class _Runner:
         """Wait for another worker's build instead of giving up after the engine's 10 minutes, and do not take a live lock of a
         long build for a leftover. Harmless where a later engine already waits without a limit."""
         try:
-            from miniworld_engine.kernels import _nvcc
+            from foldjet_engine.kernels import _nvcc
         except ImportError:
             return
         clear = getattr(_nvcc, "clear_stale_lock", None)
@@ -668,7 +668,7 @@ class _Runner:
 def _built_this_process() -> tuple | None:
     """What this process has compiled so far, by the engine's own count; None for an engine without the counter."""
     try:
-        from miniworld_engine.kernels._nvcc import built_this_process
+        from foldjet_engine.kernels._nvcc import built_this_process
     except ImportError:
         return None
     return built_this_process()

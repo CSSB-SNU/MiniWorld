@@ -43,7 +43,7 @@ from miniworld.training.phase2_graph_safe import (
     graph_safe_sampling,
 )
 from miniworld.training.precision import model_autocast
-from miniworld_engine.modules import SmoothLddtLoss
+from foldjet_engine.modules import SmoothLddtLoss
 
 # engine 3.x: the fused kernel is the module ``SmoothLddtLoss`` (``kernels.smooth_lddt.smooth_lddt`` of 2.x is gone); "cuda" = H100 sm_90a kernels,
 # strict (no PyTorch fallback: an unsupported call raises BackendUnsupported)

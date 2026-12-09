@@ -23,7 +23,7 @@ shared:
   s_max: 2
   n_distogram_bins: 96      # phase 1b trained with 96 CB-distogram bins
   num_res_class: 32
-  implementation: miniworld_engine
+  implementation: foldjet_engine
   use_checkpoint: False
 
 
@@ -34,7 +34,7 @@ input_feat_embbeder:
   d_cond: ${..shared.d_single_atom}
   d_pair: ${..shared.d_pair_atom}
   n_head: 4
-  implementation: miniworld_engine
+  implementation: foldjet_engine
 
 
 # ESMFold2-style atom SWA + 3D-RoPE for the TRUNK input embedder (global attention
@@ -62,7 +62,7 @@ trunk:
     n_checkpoint_segments: null
     dropout_prob: 0.25
     out_init: default
-    implementation: MINIWORLD_ENGINE
+    implementation: FOLDJET_ENGINE
 
   pairformer:
     n_block: 48
@@ -74,7 +74,7 @@ trunk:
     p_drop: 0.25
     use_single: False
     use_self_attention: False
-    implementation: miniworld_engine
+    implementation: foldjet_engine
 
   msa_module:
     n_block: 4
@@ -90,7 +90,7 @@ trunk:
     p_drop: 0.25
     use_self_attention: False
     n_checkpoint_segments: null
-    implementation: miniworld_engine
+    implementation: foldjet_engine
 
 
 # ---------------------------------------------------------------------------
@@ -113,7 +113,7 @@ diffusion:
     # The token DiT is trained from scratch in phase 2a, so this costs no compatibility.
     use_qk_norm: true
     n_checkpoint_segments: 24   # per-block grad-ckpt (fp32 diffusion memory at num_augment 48)
-    implementation: miniworld_engine
+    implementation: foldjet_engine
 
   # ESMFold2 SWA atom DiT (3D RoPE, sliding window, no atom-pair tensor). d_atom /
   # d_cond are filled from shared.d_single_atom inside the encoder/decoder, so they
@@ -140,7 +140,7 @@ diffusion:
     n_head: 4
     n_block: 3
     n_checkpoint_segments: null
-    implementation: miniworld_engine
+    implementation: foldjet_engine
 
   # DiffusionConditioning (RelPos + pair/single transitions + time embedding).
   dit_cond:

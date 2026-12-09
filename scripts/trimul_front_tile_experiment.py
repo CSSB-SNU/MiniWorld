@@ -79,8 +79,8 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--output", type=Path, required=True)
     args = p.parse_args()
-    from miniworld_engine.autotune.shape_key import token_key
-    from miniworld_engine.kernels.trimul_inproj.triton.bidirectional import (
+    from foldjet_engine.autotune.shape_key import token_key
+    from foldjet_engine.kernels.trimul_inproj.triton.bidirectional import (
         _bidir_front_launch,
     )
 

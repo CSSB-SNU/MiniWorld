@@ -21,8 +21,8 @@ import torch.nn as nn
 import torch.nn.functional as F
 from miniworld.layers.implementation import ImplementationType, to_engine_impl
 from jaxtyping import Float, Int
-from miniworld_engine.modules import AdaptiveLayerNorm, ConditionedTransition, RMSNorm
-from miniworld_engine.modules.functional import (
+from foldjet_engine.modules import AdaptiveLayerNorm, ConditionedTransition, RMSNorm
+from foldjet_engine.modules.functional import (
     apply_rotary_emb_3d,
     build_3d_rope,
     sparse_neighbor_attention,
@@ -55,7 +55,7 @@ class RoPESWAAttentionAF3(nn.Module):
         magnitude_preserving: bool = False,
         use_rotation: bool = False,
         mp_full: bool = False,
-        implementation: ImplementationType = ImplementationType.MINIWORLD_ENGINE,
+        implementation: ImplementationType = ImplementationType.FOLDJET_ENGINE,
     ) -> None:
         super().__init__()
         if d_single % n_head != 0:
@@ -156,7 +156,7 @@ class RoPESWAAttentionAF3(nn.Module):
             # engine 3.x removed ``swa_atom_attention.flash_window_seqused`` (the FlashAttention varlen window core of this
             # block_style="af3" flavor); the dense band is the only core left and is O(S^2): refuse instead of silently using it on CUDA.
             raise NotImplementedError(
-                "block_style=\"af3\" SWA attention on CUDA: the FlashAttention window core was removed with miniworld-engine 3.x; "
+                "block_style=\"af3\" SWA attention on CUDA: the FlashAttention window core was removed with foldjet-engine (miniworld-engine 3.x); "
                 "use implementation=pytorch (dense band, O(S^2)) or block_style=\"esmfold2\" (the engine AtomDiTMiniWorld)"
             )
 
@@ -200,7 +200,7 @@ class RoPESWAAF3Block(nn.Module):
         mp_full: bool = False,
         mp_residual: bool = False,
         residual_t: float = 0.3,
-        implementation: ImplementationType = ImplementationType.MINIWORLD_ENGINE,
+        implementation: ImplementationType = ImplementationType.FOLDJET_ENGINE,
     ) -> None:
         super().__init__()
         self.mp_residual = mp_residual or mp_full
@@ -274,7 +274,7 @@ class RoPESWAAF3Transformer(nn.Module):
                     mp_residual=config.mp_residual,
                     residual_t=config.residual_t,
                     implementation=config.implementation
-                    or ImplementationType.MINIWORLD_ENGINE,
+                    or ImplementationType.FOLDJET_ENGINE,
                 )
                 for _ in range(config.n_block)
             ],

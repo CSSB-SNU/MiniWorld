@@ -72,7 +72,7 @@ def partial_kernel(
 
 def install_from_report(path):
     """Experimental module A/B only; the production package is not modified."""
-    from miniworld_engine.kernels.layernorm_linear.triton import mmajor_bwd as mod
+    from foldjet_engine.kernels.layernorm_linear.triton import mmajor_bwd as mod
 
     config = json.loads(Path(path).read_text())["best"]["config"]
     previous = mod._ln_bwd_atomic
@@ -113,8 +113,8 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--output", type=Path, required=True)
     args = p.parse_args()
-    from miniworld_engine.autotune.shape_key import both_key
-    from miniworld_engine.kernels.layernorm_linear.triton.mmajor_bwd import (
+    from foldjet_engine.autotune.shape_key import both_key
+    from foldjet_engine.kernels.layernorm_linear.triton.mmajor_bwd import (
         _ln_bwd_atomic,
     )
 

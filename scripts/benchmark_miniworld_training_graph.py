@@ -54,7 +54,7 @@ def main():
     )
     args = parser.parse_args()
     from cudagraph_trainer import _load_static
-    from miniworld_engine.autotune.native import source_identity
+    from foldjet_engine.autotune.native import source_identity
     from run_miniworld_distogram_train import Config
 
     from miniworld.data.dataloader.dataloader import (

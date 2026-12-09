@@ -31,11 +31,11 @@ parser.add_argument(
 args = parser.parse_args()
 if args.variants[0] != "pytorch":
     parser.error("--variants must start with pytorch for the shared reference")
-from miniworld_engine import settings
+from foldjet_engine import settings
 
 settings.configure(transition_large_d_training=args.engine_backward)
-from miniworld_engine import kernels as engine_kernels
-from miniworld_engine.modules import Transition
+from foldjet_engine import kernels as engine_kernels
+from foldjet_engine.modules import Transition
 
 NATIVE_DEFAULTS = dict(
     transition_cuda_b2b=True,

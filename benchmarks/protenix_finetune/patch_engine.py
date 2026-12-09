@@ -1,4 +1,4 @@
-"""Swap Protenix v1 blocks for miniworld-engine modules (B200 CUDA kernels) in place.
+"""Swap Protenix v1 blocks for foldjet-engine modules (B200 CUDA kernels) in place.
 
 The engine module owns the (mapped) weights while it is installed; ``to_protenix`` writes them back into the Protenix layout.
 Blocks run in bf16 inside (the engine kernels are bf16) and return the caller's dtype.
@@ -10,9 +10,9 @@ import torch.utils.checkpoint
 from torch import nn
 import torch.nn.functional as F
 PAD = 128
-from miniworld_engine.modules import OuterProductMean as EOPM, MSAPairWeightedAveraging as EPWA
-from miniworld_engine.modules import PairformerBlock as EPairformerBlock, PairformerConfig, AttentionPairBias as EAPB, Transition as ETransition
-from miniworld_engine.modules.exceptions import ImplementationType
+from foldjet_engine.modules import OuterProductMean as EOPM, MSAPairWeightedAveraging as EPWA
+from foldjet_engine.modules import PairformerBlock as EPairformerBlock, PairformerConfig, AttentionPairBias as EAPB, Transition as ETransition
+from foldjet_engine.modules.exceptions import ImplementationType
 
 IMPL = ImplementationType.MINIWORLD
 NO_REZERO = pfx_options.OPTIONS.no_rezero     # diagnostic: no re-zeroing of padded positions between ops
@@ -193,7 +193,7 @@ class EngineTokenTransformer(nn.Module):
 
     def __init__(self, src: nn.Module):
         super().__init__()
-        from miniworld_engine.modules.dit import DiTBlock
+        from foldjet_engine.modules.dit import DiTBlock
         b0 = src.blocks[0]
         self.blocks = nn.ModuleList()
         for b in src.blocks:
@@ -251,8 +251,8 @@ class EngineTokenTransformer(nn.Module):
         (the engine's per-module path builds a one-block runner per call). The runner is rebuilt when any weight changes
         (pointer / version); the bias is reused while the pair is the same tensor object at the same version."""
         import weakref
-        from miniworld_engine.kernels.conditioned_transition.triton.token_dit_runner import FusedTokenDiT
-        import miniworld_engine.kernels.integrations.token_dit as TD
+        from foldjet_engine.kernels.conditioned_transition.triton.token_dit_runner import FusedTokenDiT
+        import foldjet_engine.kernels.integrations.token_dit as TD
         dt = single.dtype
         for p_ in self.blocks.parameters():
             if p_.dtype != dt:
@@ -288,7 +288,7 @@ class EngineTemplateBlock(nn.Module):
         super().__init__()
         c_z = src.tri_mul_out.layer_norm_in.weight.shape[0]
         # the engine's TriangleMultiplication(d_pair 64, d_hidden 128): served by its B200 path (hidden = 2 x width, one direction)
-        from miniworld_engine.modules.triangle_multiplication import TriangleMultiplication as ETM
+        from foldjet_engine.modules.triangle_multiplication import TriangleMultiplication as ETM
         tm_map = [(e.split(".", 1)[1], q.split(".", 1)[1]) for e, q in _pair_map() if e.startswith("tri_multi_outgoing.")]
         hid = src.tri_mul_out.linear_a_p.weight.shape[0]
         self.tmo = ETM(c_z, d_hidden=hid, outgoing=True, implementation=IMPL, p_drop=src.p_drop)
@@ -501,7 +501,7 @@ class EngineAtomTransformer(nn.Module):
 
     def __init__(self, src: nn.Module):
         super().__init__()
-        from miniworld_engine.modules.local_dit import LocalDiTBlock
+        from foldjet_engine.modules.local_dit import LocalDiTBlock
         self.blocks = nn.ModuleList()
         for b in src.diffusion_transformer.blocks:
             assert isinstance(b.drop_path, nn.Identity)
@@ -550,7 +550,7 @@ def install(model: nn.Module, cfg, which: str = "pair"):
     if pfx_options.OPTIONS.fast_t:       # TriAttn ending direction: fast row-permuting transpose (pfx_pair_t)
         import pfx_pair_t
         pfx_pair_t.install()
-        report["TriAttn ending transposes on pfx_pair_t"] = ["miniworld_engine.kernels.integrations.triattn_b200.rearrange"]
+        report["TriAttn ending transposes on pfx_pair_t"] = ["foldjet_engine.kernels.integrations.triattn_b200.rearrange"]
     if "pair" in parts:
         _swap_pairformer_blocks(model, report)
     if "msa" in parts:

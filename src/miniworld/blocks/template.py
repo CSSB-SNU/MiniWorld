@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING
 import torch
 import torch.nn.functional as F
 from miniworld.layers.implementation import ImplementationType, to_engine_impl
-from miniworld_engine.modules import (
+from foldjet_engine.modules import (
     Transition,
     TriangleAttention,
     TriangleMultiplication,
@@ -35,7 +35,7 @@ class TemplatePairformerBlock(nn.Module):
     ) -> None:
         super().__init__()
 
-        # residual + drop_row/drop_col owned by the miniworld_engine modules; dropout passed via
+        # residual + drop_row/drop_col owned by the foldjet_engine modules; dropout passed via
         # p_drop, applied in-module only during self.training (trimul & tri_atten_starting use
         # drop_row dim=1, tri_atten_ending uses drop_col dim=2). No external `pair + drop(...)`.
         self.tri_multi_outgoing = TriangleMultiplication(
@@ -67,7 +67,7 @@ class TemplatePairformerBlock(nn.Module):
             p_drop=p_drop,
         )
         # Transition has no cuequivariance backend: implementation=CUEQUIVARIANCE
-        # errors here (honest dispatch — no silent reroute to miniworld_engine).
+        # errors here (honest dispatch — no silent reroute to foldjet_engine).
         self.transition_pair = Transition(
             d_pair,
             n=2,
@@ -80,7 +80,7 @@ class TemplatePairformerBlock(nn.Module):
         pair: Float[torch.Tensor, "B L L d_pair"],
         mask: Bool[torch.Tensor, "B L"] | None = None,
     ) -> Float[torch.Tensor, "B L L d_pair"]:
-        """Forward pass. residual + dropout are owned by the miniworld_engine modules (see __init__)."""
+        """Forward pass. residual + dropout are owned by the foldjet_engine modules (see __init__)."""
         pair = self.tri_multi_outgoing(pair, mask)
         pair = self.tri_multi_incoming(pair, mask)
         pair = self.tri_atten_starting(pair, mask)

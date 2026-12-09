@@ -20,7 +20,7 @@ native = pytest.mark.skipif(
 
 
 def test_an_h100_folds_any_number_of_templates_a_b200_its_batched_bound():
-    from miniworld_engine.kernels.integrations.trimul_b200 import MAX_BATCH
+    from foldjet_engine.kernels.integrations.trimul_b200 import MAX_BATCH
 
     assert te._engine_batch_limit((9, 0)) > 48              # the H100 module splits the call into launches itself
     assert te._engine_batch_limit((10, 0)) == MAX_BATCH
@@ -42,7 +42,7 @@ def _inputs(dtype):
     return pair.to(dtype), tmpl, asym, tmask
 
 
-def _embedder(dtype, implementation="MINIWORLD_ENGINE"):
+def _embedder(dtype, implementation="FOLDJET_ENGINE"):
     """A trained-like embedder: the pair stack's output projections start at zero (the stack is the identity then, and a
     batched stack that mixed up its samples would go unnoticed), so every matrix gets weights."""
     from tests.test_af3_template import D_PAIR
