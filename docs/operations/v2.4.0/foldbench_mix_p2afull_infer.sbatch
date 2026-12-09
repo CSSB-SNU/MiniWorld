@@ -24,7 +24,7 @@ CK=$(ls /home/psk6950/MiniWorld/runs/v2.4.0/phase2a_full/medium_diffusion_L384_n
 OUT=/home/psk6950/MiniWorld/runs/foldbench/v2.4.0-2afull-nr-nt-pf8-mix$MIX-ep$((10#$EP)); mkdir -p "$OUT"
 E=/home/psk6950/MiniWorld/.pixi/envs/cu128
 export PATH=$E/bin:$PATH LD_LIBRARY_PATH=$E/lib:${LD_LIBRARY_PATH:-} CONDA_PREFIX=$E
-export MW_COMPILE_TIMEOUT=1 MINIWORLD_TRANSITION_FORCE_SPLIT=1 PYTORCH_ALLOC_CONF=expandable_segments:True
+export MW_COMPILE_TIMEOUT=1 FOLDJET_ENGINE_TRANSITION_FORCE_SPLIT=1 PYTORCH_ALLOC_CONF=expandable_segments:True
 export TRITON_CACHE_DIR=/tmp/triton_${USER}_fb_shared; mkdir -p "$TRITON_CACHE_DIR"
 echo "=== FoldBench mix $MIX 2a_full ep $EP | job $SLURM_JOB_ID node $SLURM_JOB_NODELIST commit $(git rev-parse --short HEAD) | ckpt $CK | out $OUT"
 pids=()

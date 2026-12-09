@@ -1,6 +1,6 @@
 # protenix_finetune
 
-Protenix v1 파인튜닝 한 스텝을 miniworld-engine의 B200 커널로 돌리고, 스텝 전체(순전파, Protenix 손실, 역전파, clip·Adam·EMA)를
+Protenix v1 파인튜닝 한 스텝을 foldjet-engine(예전 miniworld-engine)의 B200 커널로 돌리고, 스텝 전체(순전파, Protenix 손실, 역전파, clip·Adam·EMA)를
 CUDA 그래프 하나로 재는 하네스다. MiniWorld 모델이 아니라 외부 모델로 엔진 연결과 그래프 안전성을 검증하려고 만들었다.
 측정 결과와 해석은 `docs/protenix-finetune-b200.md`에 있다.
 
@@ -20,7 +20,7 @@ CUDA 그래프 하나로 재는 하네스다. MiniWorld 모델이 아니라 외�
    PROTENIX_SRC=/path/to/Protenix python featurize.py          # <feats>/<이름>.pt
    python crop_feats.py 7pzb 384                               # <feats>/7pzb_c384.pt
    ```
-4. 학습 환경(MiniWorld pixi 환경, miniworld-engine과 team-gm 포함)에 Protenix가 쓰는 패키지 중 빠진 것(absl, ml_collections)이 있으면
+4. 학습 환경(MiniWorld pixi 환경, foldjet-engine 포함)에 Protenix가 쓰는 패키지 중 빠진 것(absl, ml_collections)이 있으면
    한 디렉터리에 설치하고 `PROTENIX_EXTRA_SITE`로 넘긴다.
 
 ## 실행

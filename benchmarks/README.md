@@ -1,6 +1,6 @@
 # benchmarks
 
-MiniWorld 모델 단위의 속도·정확도 측정이다. 엔진 커널의 공식 측정은 `miniworld-engine`의 `benchmarks/`가 맡고, 여기는 커널이
+MiniWorld 모델 단위의 속도·정확도 측정이다. 엔진 커널의 공식 측정은 `foldjet-engine`(예전 `miniworld-engine`)의 `benchmarks/`가 맡고, 여기는 커널이
 모델 안에서 어떻게 이어지는지(임베더, 템플릿, phase 2 학습 스텝)를 잰다. 예외가 `engine_ops/`다(아래). 어느 GPU에서든 같은 명령으로 돌고, 어디가 느린지
 GPU별로 비교하는 용도다.
 

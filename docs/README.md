@@ -20,29 +20,31 @@ Related checks and commands: `bash scripts/check.sh` (lint, format, type check) 
 
 ## Where the team-gm code went
 
-team-gm no longer exists as a dependency. MiniWorld and miniworld-engine are the only two repositories.
+team-gm no longer exists as a dependency. MiniWorld depends on foldjet-engine (formerly miniworld-engine) and on FoldJet (formerly
+FoldForge) for `foldjet.diffusion`.
 
 | Was (`team_gm.*`) | Is now |
 |---|---|
 | `core.client`, `core.batch` | `miniworld.training.client`, `miniworld.training.batch` |
 | `core.callbacks` (incl. `ModelEMA`) | `miniworld.training.callbacks` |
-| `diffusion` (base, edm, decoupled_xpred, augmentation) | `foldforge.diffusion` |
-| `modules.blocks`, `modules.layers`, `modules.primitives`, `modules.exceptions`, `modules.tensor_layout` | `miniworld.blocks` (Pairformer: `foldforge.blocks`), `miniworld.layers`, `miniworld.layers.primitives`, `foldforge.layers.implementation`, `foldforge.diffusion.tensor_layout` |
-| `utils.se3`, `utils.align`, `utils.transform` | `foldforge.diffusion.geometry.{alignment,se3,kabsch}` |
+| `diffusion` (base, edm, decoupled_xpred, augmentation) | `foldjet.diffusion` |
+| `modules.blocks`, `modules.layers`, `modules.primitives`, `modules.exceptions`, `modules.tensor_layout` | `miniworld.blocks` (incl. the Pairformer), `miniworld.layers`, `miniworld.layers.primitives`, `miniworld.layers.implementation`, `foldjet.diffusion.tensor_layout` |
+| `utils.se3`, `utils.align`, `utils.transform` | `foldjet.diffusion.geometry.{alignment,se3,kabsch}` |
 | `utils.script_utils` | `miniworld.utils.script_utils` |
-| `typing.typecheck` | `miniworld_engine.utils.typecheck` |
+| `typing.typecheck` | `miniworld_engine.utils.typecheck` (engine 2.x; gone since miniworld-engine 3.x) |
 
 Parameter names are unchanged, so checkpoints written by team-gm-based versions load as before. Documents below that
 link into `libs/team-gm/...` describe the code as it was when they were written.
 
 ## Configuration instead of environment variables
 
-The kernel and integration switches are fields of `miniworld_engine.settings.Settings`; a run sets them with
-`train.engine_settings={field: value}` (or `settings.configure(...)`). The run options of the training scripts are `train.*`
+Engine 2.x had its kernel and integration switches as fields of `miniworld_engine.settings.Settings` (`train.engine_settings`);
+foldjet-engine (since miniworld-engine 3.x) has no settings object: the backend is the per-module `backend=` string MiniWorld
+derives from `implementation`. The run options of the training scripts are `train.*`
 fields (`configs/run_options.py`). Variables that are still read from the environment are the ones an external payload or
 tool reads (`CUDA_*`, `XDG_CACHE_HOME`, `OPT_CORE_DIR`, `TRIMUL_NATIVE_BUILD_DIR`, ...) and the ones that have to reach child
-processes or be read when the kernel modules import (`MINIWORLD_COMPILE_WRAP`, `MINIWORLD_BUILD_*`, ...). A removed variable that is
-still exported is reported once when the engine imports its settings.
+processes or be read when the kernel modules import (`FOLDJET_ENGINE_*`; the engine still reads the old `MINIWORLD_*` names, copied to the new ones with one
+`FutureWarning`).
 
 ## Kernel-experiment records (`runs/`)
 

@@ -25,7 +25,7 @@ CK=${MW_CKPT:-$(ls -t "$ROOT"/*/*/checkpoints/last.pt 2>/dev/null | head -1)}
 [ -f "$CK" ] || { echo "FATAL: no last.pt under $ROOT"; exit 1; }
 echo "=== FoldBench 2a | job ${SLURM_JOB_ID}_x} node $SLURM_JOB_NODELIST | ckpt $CK"
 export LD_LIBRARY_PATH="$HOME/MiniWorld/.pixi/envs/cu128/lib:${LD_LIBRARY_PATH:-}"
-export MW_COMPILE_TIMEOUT=1 MINIWORLD_TRANSITION_FORCE_SPLIT=1 PYTORCH_ALLOC_CONF=expandable_segments:True
+export MW_COMPILE_TIMEOUT=1 FOLDJET_ENGINE_TRANSITION_FORCE_SPLIT=1 PYTORCH_ALLOC_CONF=expandable_segments:True
 export TRITON_CACHE_DIR=/tmp/triton_${USER}_fb_shared; mkdir -p "$TRITON_CACHE_DIR"
 CONDA_OVERRIDE_CUDA=12.8 CK="$CK" OUT="$OUT" MW_INDEX="$MW_INDEX" pixi run --frozen -e cu128 bash -c '
   export LD_LIBRARY_PATH="$CONDA_PREFIX/lib:${LD_LIBRARY_PATH:-}"

@@ -1,5 +1,9 @@
 # miniworld-engine 2.4.2: what moved
 
+> 2026-12-09: since renamed. The engine is foldjet-engine (`foldjet_engine`), `foldforge.diffusion` below is FoldJet's
+> `foldjet.diffusion` (MiniWorld pins FoldJet by git commit), and `foldforge.blocks` / `foldforge.layers` now live in `miniworld.blocks` /
+> `miniworld.layers`. This page records the 2.4.2 move as it was.
+
 miniworld-engine 2.4.2 removed `miniworld_engine.architecture`, `miniworld_engine.ops` and moved `integrations` / `tools` / `_typecheck`
 (engine `docs/CHANGELOG.md`, 2.4.2 "Removed"). MiniWorld pins `miniworld-engine==2.4.2`.
 

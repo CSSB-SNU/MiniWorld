@@ -55,7 +55,7 @@ pair 768/4096 (72 FoldBench targets), and the largest rung (2560/49152) -- betwe
 
 ## Cache location
 
-`src/miniworld/__init__.py` gives each environment its own root, `~/.cache/miniworld_engine_jit/py310-<sha1(sys.prefix)[:10]>`
+`src/miniworld/__init__.py` gives each environment its own root, `~/.cache/foldjet_engine_jit/py312-<sha1(sys.prefix)[:10]>` (foldjet-engine; before the rename `miniworld_engine_jit`, still used while the new directory does not exist)
 (`$XDG_CACHE_HOME` if set, or the run's `engine_jit_root`), and -- unless the run set it -- points `TORCH_EXTENSIONS_DIR` at
 `<root>/torch_extensions`. Before, the extensions loaded without a `build_directory` went to torch's shared
 `~/.cache/torch_extensions/py310_cu129`, so two checkouts on different engine pins rebuilt each other's extensions.

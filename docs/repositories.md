@@ -1,5 +1,7 @@
 # MiniWorld 저장소와 개발 상태
 
+> 2026-12-09: 엔진은 **foldjet-engine**(PyPI `foldjet-engine==1.0.1`, import `foldjet_engine`; miniworld-engine 3.0.12를 1.0.0으로 이름만 바꾼 것)이고, diffusion 코드는 **FoldJet**(`foldjet.diffusion`, GitHub `CSSB-SNU/foldjet` 커밋 pin; 예전 FoldForge)에서 온다. `libs/FoldForge` 서브모듈과 비상업 라이선스(CC BY-NC-SA)인 AlphaFold 3 코드가 든 `foldforge-af3-data` 의존성은 없앴다. 아래의 miniworld-engine / FoldForge 항목은 당시 이름 그대로 둔 이력이다.
+
 > 2026-10-13: team-gm은 MiniWorld에 흡수됐고, 저장소는 **MiniWorld와 miniworld-engine 둘뿐**이다. `libs/team-gm`·`libs/structcooker` 서브모듈은 없다(코드 위치는 [docs/README.md](README.md)). 아래 team-gm 항목과 2026-09~10월 표는 이력이다.
 
 
@@ -15,7 +17,8 @@ main에 포함된 로컬 브랜치 63개와 원격 브랜치 7개를 삭제했�
 | 저장소 | 개발 경로 | 브랜치 |
 |---|---|---|
 | MiniWorld | `/home/psk6950/MiniWorld` | `main` |
-| miniworld-engine | `/home/psk6950/miniworld-engine` | `main` |
+| foldjet-engine (예전 miniworld-engine) | `/home/psk6950/foldjet-engine` (`miniworld-engine`은 이 경로의 symlink) | `main` |
+| FoldJet (예전 FoldForge) | `/home/psk6950/foldjet` | `main` |
 | team-gm | (MiniWorld에 흡수, 2026-10-13) | - |
 
 `MiniWorld/.engine-release-2.0.0`은 이전 engine `3026c6bc`를 보존한 호환용 detached worktree다.
@@ -180,9 +183,9 @@ DataCooker의 과거 `gh-pages`는 생성된 사이트 배포 이력이므로 �
 
 새 서버에서는 MiniWorld main을 clone하고 `git submodule update --init --recursive`로
 정확한 team-gm/StructCooker gitlink를 복원한다. `pixi install -e cu128` 후
-`pixi run -e cu128 engine-setup`으로 버전 pin과 필수 파일을 검사한다. 엔진은 PyPI 릴리스(`miniworld-engine==2.3.6`)이고
-wheel에 H100(sm_90) CUDA 커널이 CUDA 12.9·13.0 빌드로 들어 있어 H100에서는 첫 호출에 nvcc가 돌지 않는다. B200(sm_100)은
-아직 wheel에 커널이 없으므로 환경을 새로 만들거나 engine pin을 올린 뒤 B200 노드에서 한 번 미리 빌드한다.
+`pixi run -e cu128 engine-setup`으로 버전 pin과 필수 파일을 검사한다. 엔진은 PyPI 릴리스(`foldjet-engine==1.0.1`)이고
+kernels wheel에 H100(sm_90) CUDA 커널이 들어 있어 H100에서는 첫 호출에 nvcc가 돌지 않는다. B200(sm_100) 커널도
+foldjet-engine 1.0.0(= miniworld-engine 3.0.12)부터 wheel에 들어 있다.
 절차와 소요 시간: [engine-prebuild](operations/engine-prebuild.md).
 engine 1.x용 `apply_engine_audit_patches.py`는 역사 자료이며 main에는 자동 적용하지 않는다.
 
