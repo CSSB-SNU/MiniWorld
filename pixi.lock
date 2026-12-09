@@ -263,7 +263,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/noarch/tzdata-2026c-h151e31d_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/wcwidth-0.8.3-pyhcf101f3_0.conda
       - pypi: ./
-      - pypi: git+https://github.com/CSSB-SNU/foldjet.git?rev=373a31b7d7b6913dcd1fce8ef8308fe89efdfe5f#373a31b7d7b6913dcd1fce8ef8308fe89efdfe5f
+      - pypi: git+https://github.com/CSSB-SNU/foldjet.git?rev=9ad5b6a7fa41084b8ed85a7a03fc2d4195c22814#9ad5b6a7fa41084b8ed85a7a03fc2d4195c22814
       - pypi: https://download-r2.pytorch.org/whl/cu129/torch-2.13.0%2Bcu129-cp312-cp312-manylinux_2_28_x86_64.whl
       - pypi: https://download-r2.pytorch.org/whl/triton-3.7.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl
       - pypi: https://download.pytorch.org/whl/certifi-2022.12.7-py3-none-any.whl
@@ -611,7 +611,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/noarch/tzdata-2025c-hc9c84f9_1.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/wcwidth-0.6.0-pyhd8ed1ab_0.conda
       - pypi: ./
-      - pypi: git+https://github.com/CSSB-SNU/foldjet.git?rev=373a31b7d7b6913dcd1fce8ef8308fe89efdfe5f#373a31b7d7b6913dcd1fce8ef8308fe89efdfe5f
+      - pypi: git+https://github.com/CSSB-SNU/foldjet.git?rev=9ad5b6a7fa41084b8ed85a7a03fc2d4195c22814#9ad5b6a7fa41084b8ed85a7a03fc2d4195c22814
       - pypi: https://download-r2.pytorch.org/whl/cu130/torch-2.13.0%2Bcu130-cp312-cp312-manylinux_2_28_x86_64.whl
       - pypi: https://download-r2.pytorch.org/whl/triton-3.7.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl
       - pypi: https://download.pytorch.org/whl/certifi-2022.12.7-py3-none-any.whl
@@ -1261,7 +1261,7 @@ packages:
   license: MIT
   license_family: MIT
   purls:
-  - pkg:pypi/debugpy?source=compressed-mapping
+  - pkg:pypi/debugpy?source=hash-mapping
   run_exports: {}
   size: 2842039
   timestamp: 1793558459911
@@ -1314,7 +1314,7 @@ packages:
   license: MIT
   license_family: MIT
   purls:
-  - pkg:pypi/fonttools?source=compressed-mapping
+  - pkg:pypi/fonttools?source=hash-mapping
   run_exports: {}
   size: 3234738
   timestamp: 1793164688563
@@ -3981,7 +3981,8 @@ packages:
   license: LGPL-3.0-only
   license_family: LGPL
   purls:
-  - pkg:pypi/pyside6?source=compressed-mapping
+  - pkg:pypi/pyside6?source=hash-mapping
+  - pkg:pypi/shiboken6?source=hash-mapping
   run_exports: {}
   size: 13945736
   timestamp: 1793476638229
@@ -5882,7 +5883,7 @@ packages:
   - click>=8.3,<9
   - ninja>=1.13,<2
   requires_python: '>=3.10'
-- pypi: git+https://github.com/CSSB-SNU/foldjet.git?rev=373a31b7d7b6913dcd1fce8ef8308fe89efdfe5f#373a31b7d7b6913dcd1fce8ef8308fe89efdfe5f
+- pypi: git+https://github.com/CSSB-SNU/foldjet.git?rev=9ad5b6a7fa41084b8ed85a7a03fc2d4195c22814#9ad5b6a7fa41084b8ed85a7a03fc2d4195c22814
   name: foldjet
   version: 0.1.0
   requires_dist:

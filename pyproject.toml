@@ -107,7 +107,7 @@ foldjet-engine = "==1.0.1"
 # was a git submodule at libs/FoldForge). MiniWorld imports only that self-contained subpackage, never the rest of FoldJet. Pinned to
 # a FoldJet commit on GitHub (CSSB-SNU/foldjet main). FoldJet has no AlphaFold 3 code or dependency (the non-commercial
 # ``foldforge-af3-data`` that FoldForge needed is gone); do not add one back.
-foldjet = { git = "https://github.com/CSSB-SNU/foldjet.git", rev = "373a31b7d7b6913dcd1fce8ef8308fe89efdfe5f" }
+foldjet = { git = "https://github.com/CSSB-SNU/foldjet.git", rev = "9ad5b6a7fa41084b8ed85a7a03fc2d4195c22814" }
 
 [tool.pixi.dependencies]
 pytest = ">=8.3.5,<9"
