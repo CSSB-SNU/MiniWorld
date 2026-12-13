@@ -460,6 +460,14 @@ def resolve_run_directory(cfg, ckpt, run_dir, state):
 def prepare_wandb_id(root, run_dir, state, fresh, generate_id):
     """Persist one identity and reject accidentally mixing two training runs."""
     paths = [Path(root) / "wandb_run_id.txt", Path(run_dir) / "wandb_run_id.txt"]
+    # MW_WANDB_RUN_ID: explicit identity for a run continued from ANOTHER run's checkpoint (curriculum mixes), whose state
+    # carries that other run's id; without it both runs would log into one W&B run
+    override = os.environ.get("MW_WANDB_RUN_ID", "").strip()
+    if override:
+        for path in paths:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(override + "\n")
+        return override
     ids = {p.read_text().strip() for p in paths if p.exists()}
     if state.get("wandb_run_id"):
         ids.add(state["wandb_run_id"])

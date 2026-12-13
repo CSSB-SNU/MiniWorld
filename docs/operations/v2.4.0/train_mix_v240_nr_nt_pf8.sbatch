@@ -69,6 +69,27 @@ else
   echo "PHASE must be 1a, 1b, 2a or 2afull"; exit 1
 fi
 echo "=== job $SLURM_JOB_ID node $SLURM_JOB_NODELIST commit $(git rev-parse --short HEAD) PHASE=$PHASE MIX=$MIX NGPU=$NGPU workers/rank=$WORKERS root $ROOT cfg $CFG"
+# W&B identity: a curriculum 1a (INIT_CKPT) gets its own run id on its fresh start; the INIT_CKPT state carries the other mix's id,
+# which would otherwise be resumed (E/F 2026-12-13 logged into mix B's run). Resumes keep the id from the run files / checkpoint state.
+if [ "$PHASE" = 1a ] && [ -n "${INIT_CKPT:-}" ] && [ -z "${MW_WANDB_RUN_ID:-}" ] && [ ! -f "$ROOT/run1/checkpoints/last.pt" ]; then
+  export MW_WANDB_RUN_ID=$(tr -dc a-z0-9 </dev/urandom | head -c 8); echo "new W&B run id $MW_WANDB_RUN_ID"
+fi
+# WANDB_BACKFILL_LOGS (space-separated job logs; needs MW_WANDB_RUN_ID): replay their logged history up to the resume checkpoint
+# into that W&B run once, before training continues it (scripts/wandb_backfill_from_log.py)
+if [ -n "${WANDB_BACKFILL_LOGS:-}" ]; then
+  : "${MW_WANDB_RUN_ID:?WANDB_BACKFILL_LOGS needs MW_WANDB_RUN_ID}"
+  case $PHASE in
+    1a) BRUN=$ROOT/run1; BN=v240-phase1a-medium-L384-nr-nt-pf8-mix$MIX ;;
+    1b) BRUN=$RUN; BN=v240-phase1b-medium-L768-nr-nt-pf8-mix$MIX ;;
+    *) echo "WANDB_BACKFILL_LOGS: phases 1a / 1b only"; exit 1 ;;
+  esac
+  MARK=$BRUN/wandb_backfill_$MW_WANDB_RUN_ID.done
+  if [ ! -f "$MARK" ]; then
+    python scripts/wandb_backfill_from_log.py --id "$MW_WANDB_RUN_ID" --name "$BN" --project "$WANDB_PROJECT" --ckpt "$BRUN/checkpoints/last.pt" $WANDB_BACKFILL_LOGS \
+      || { echo "W&B backfill failed"; exit 3; }
+    touch "$MARK"
+  fi
+fi
 before=""
 for attempt in 1 2 3 4 5; do
   echo "=== attempt $attempt  $(date)"
