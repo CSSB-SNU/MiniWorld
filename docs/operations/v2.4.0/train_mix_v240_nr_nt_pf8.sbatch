@@ -73,10 +73,14 @@ before=""
 for attempt in 1 2 3 4 5; do
   echo "=== attempt $attempt  $(date)"
   if [ "$PHASE" = 1a ]; then
-    if [ -s "$ROOT/latest_run.txt" ]; then
+    if [ -n "${INIT_CKPT:-}" ]; then
+      # curriculum (E/F): fixed run dir run1 (the graph trainer needs --ckpt together with resume_run_subdir); latest_run.txt points at it
+      # so phase 1b finds the 1a checkpoints; its own last.pt once one exists, else the other mix's INIT_CKPT
+      RUN=$ROOT/run1; mkdir -p "$ROOT"; echo "$RUN" > "$ROOT/latest_run.txt"
+      if [ -f "$RUN/checkpoints/last.pt" ]; then K="$RUN/checkpoints/last.pt"; else K="$INIT_CKPT"; fi
+      CK="--ckpt $K +train.resume_run_subdir=$RUN"; export MW_WANDB_NEW_RUN=1; echo "ckpt $K (run $RUN; INIT_CKPT $INIT_CKPT: model + optimizer + EMA + epoch/step)"
+    elif [ -s "$ROOT/latest_run.txt" ]; then
       RUN=$(sed -n 1p "$ROOT/latest_run.txt"); CK="--ckpt $RUN/checkpoints/last.pt +train.resume_run_subdir=$RUN"; export MW_WANDB_NEW_RUN=1; echo "resuming $RUN"
-    elif [ -n "${INIT_CKPT:-}" ]; then
-      CK="--ckpt $INIT_CKPT"; export MW_WANDB_NEW_RUN=1; echo "first attempt: starting from INIT_CKPT $INIT_CKPT (model + optimizer + EMA + epoch/step)"
     else CK=""; fi
     torchrun --standalone --nproc_per_node=$NGPU scripts/run_miniworld_distogram_train.py train \
       --config $CFG --job-name v240-phase1a-medium-L384-nr-nt-pf8-mix$MIX $CK \
@@ -104,3 +108,5 @@ for attempt in 1 2 3 4 5; do
   [ "$now" = "$before" ] && { echo "no new checkpoint since the last attempt: stopping"; break; }
   before=$now
 done
+# the job's exit status = the last attempt's (a failed phase must not satisfy the next phase's afterok dependency)
+exit "$rc"
