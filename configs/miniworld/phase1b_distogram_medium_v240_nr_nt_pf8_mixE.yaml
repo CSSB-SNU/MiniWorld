@@ -1,0 +1,8 @@
+# v2.4.0 nr_nt pf8 ligand-mix experiment, mix E phase 1b: L768, 100 epochs (1000 -> 1100) on mix A data, from the mix E phase-1a epoch=1000.pt.
+defaults:
+  - phase1b_distogram_medium_v240_nr_nt_pf8_mixA
+  - _self_
+train:
+  comment: "v2.4.0-phase1b-distogram-medium-L768-nr-nt-pf8-mixE"
+  run_dir: "runs/v2.4.0/phase1b/medium_distogram_L768_nr_nt_pf8_mixE"
+  num_epoch: 1100

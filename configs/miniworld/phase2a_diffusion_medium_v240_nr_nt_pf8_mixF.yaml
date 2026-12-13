@@ -1,0 +1,7 @@
+# v2.4.0 nr_nt pf8 ligand-mix experiment, mix F phase 2a (mix A data); seed = EMA of the mix F phase-1b epoch=0900.pt.
+defaults:
+  - phase2a_diffusion_medium_v240_nr_nt_pf8_mixA
+  - _self_
+train:
+  comment: "v2.4.0-phase2a-diffusion-medium-L384-nr-nt-pf8-mixF"
+  run_dir: "runs/v2.4.0/phase2a/medium_diffusion_L384_nr_nt_pf8_mixF"

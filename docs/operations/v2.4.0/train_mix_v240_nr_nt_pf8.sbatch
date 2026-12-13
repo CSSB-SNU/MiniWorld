@@ -13,6 +13,8 @@
 #SBATCH --error=/home/psk6950/MiniWorld-scratch/mix-exp/logs/train_%x_%j.out
 # v2.4.0 nr_nt pf8 ligand-mix experiment (2026-12-01): PHASE=1a (from scratch, 800 epochs), 1b (L768, 800 -> 900 from the 1a epoch=0800.pt), 2a (frozen epoch-900 EMA trunk of the same mix's phase 1b, 150 epochs) or 2afull (same seed, TRUNK UNFROZEN, 200 epochs),
 # 2a seeds from the same mix's phase-1b epoch=0900.pt EMA. MIX=A (no monomer distillation, ligand 35 %) or B (monomer distillation 49 %, ligand 20 %); configs/miniworld/phase{1a,2a}_..._nr_nt_pf8_mix{A,B}.yaml.
+# Curriculum mixes (E, F; 2026-12-13): INIT_CKPT = the 1a checkpoint of another mix to continue from on the first 1a attempt (full resume: model, optimizer, EMA, epoch/step;
+# the data mix is this MIX config); A1_EP = the 1a epoch 1b starts from (default 0800); B1_EP = the 1b epoch the 2a seed is made from (default 0900).
 # 4 GPUs x grad_accum 64 = 256 samples per optimizer step (as the 8-GPU / 2-GPU runs of this line), 80 CPUs, 512G. Node on the command line (-w).
 #   sbatch --job-name=mix_2a_A -w node02 --export=ALL,PHASE=2a,MIX=A docs/operations/v2.4.0/train_mix_v240_nr_nt_pf8.sbatch
 # A restart (crash, requeue) resumes from the newest last.pt of the run root (up to 5 attempts, stops when no new checkpoint appears).
@@ -43,9 +45,9 @@ elif [ "$PHASE" = 1b ]; then
   # 1b: L768, 800 -> 900 epochs, from the phase-1a mix epoch=0800.pt (new run dir run1; resumes from its own last.pt after a crash)
   ROOT=/home/psk6950/MiniWorld/runs/v2.4.0/phase1b/medium_distogram_L768_nr_nt_pf8_mix$MIX
   CFG=configs/miniworld/phase1b_distogram_medium_v240_nr_nt_pf8_mix$MIX.yaml
-  SRC=$(sed -n 1p /home/psk6950/MiniWorld/runs/v2.4.0/phase1a/medium_distogram_L384_nr_nt_pf8_mix$MIX/latest_run.txt)/checkpoints/epoch=0800.pt
+  SRC=$(sed -n 1p /home/psk6950/MiniWorld/runs/v2.4.0/phase1a/medium_distogram_L384_nr_nt_pf8_mix$MIX/latest_run.txt)/checkpoints/epoch=${A1_EP:-0800}.pt
   RUN=$ROOT/run1
-  [ -f "$RUN/checkpoints/last.pt" ] || [ -f "$SRC" ] || { echo "phase-1a epoch=0800.pt missing ($SRC)"; exit 1; }
+  [ -f "$RUN/checkpoints/last.pt" ] || [ -f "$SRC" ] || { echo "phase-1a epoch=${A1_EP:-0800}.pt missing ($SRC)"; exit 1; }
   export MW_PACKED_LOADER=1 MW_COMPACT_MSA=1 MW_SKIP_UNREAD_STRUCTURE=1
 elif [ "$PHASE" = 2a ] || [ "$PHASE" = 2afull ]; then
   # 2a = frozen trunk (150 epochs); 2afull = TRUNK UNFROZEN, trunk + head train together (200 epochs). Both start from the same seed.
@@ -57,11 +59,11 @@ elif [ "$PHASE" = 2a ] || [ "$PHASE" = 2afull ]; then
     CFG=configs/miniworld/phase2a_diffusion_medium_v240_nr_nt_pf8_mix$MIX.yaml; JN=v240-phase2a-medium-L384-nr-nt-pf8-mix$MIX
   fi
   # seed = online EMA of this mix's own phase-1b epoch=0900.pt (made once by make_seed_v240.py; refuses if 1b did not reach epoch 900)
-  B1=/home/psk6950/MiniWorld/runs/v2.4.0/phase1b/medium_distogram_L768_nr_nt_pf8_mix$MIX/run1/checkpoints/epoch=0900.pt
-  SEED=/home/psk6950/MiniWorld/runs/v2.4.0/phase2a/medium_diffusion_L384_nr_nt_pf8_mix$MIX/seed_ema1b900/epoch=0900_ema.pt
+  B1=/home/psk6950/MiniWorld/runs/v2.4.0/phase1b/medium_distogram_L768_nr_nt_pf8_mix$MIX/run1/checkpoints/epoch=${B1_EP:-0900}.pt
+  SEED=/home/psk6950/MiniWorld/runs/v2.4.0/phase2a/medium_diffusion_L384_nr_nt_pf8_mix$MIX/seed_ema1b${B1_EP:-0900}/epoch=${B1_EP:-0900}_ema.pt
   if [ ! -f "$SEED" ]; then
     [ -f "$B1" ] || { echo "phase-1b checkpoint missing ($B1): mix $MIX 1b did not reach epoch 900, not starting 2a"; exit 1; }
-    python docs/operations/v2.4.0/make_seed_v240.py "$B1" 900 "$SEED" || { echo "seed from $B1 failed"; exit 2; }
+    python docs/operations/v2.4.0/make_seed_v240.py "$B1" $((10#${B1_EP:-0900})) "$SEED" || { echo "seed from $B1 failed"; exit 2; }
   fi
 else
   echo "PHASE must be 1a, 1b, 2a or 2afull"; exit 1
@@ -73,6 +75,8 @@ for attempt in 1 2 3 4 5; do
   if [ "$PHASE" = 1a ]; then
     if [ -s "$ROOT/latest_run.txt" ]; then
       RUN=$(sed -n 1p "$ROOT/latest_run.txt"); CK="--ckpt $RUN/checkpoints/last.pt +train.resume_run_subdir=$RUN"; export MW_WANDB_NEW_RUN=1; echo "resuming $RUN"
+    elif [ -n "${INIT_CKPT:-}" ]; then
+      CK="--ckpt $INIT_CKPT"; export MW_WANDB_NEW_RUN=1; echo "first attempt: starting from INIT_CKPT $INIT_CKPT (model + optimizer + EMA + epoch/step)"
     else CK=""; fi
     torchrun --standalone --nproc_per_node=$NGPU scripts/run_miniworld_distogram_train.py train \
       --config $CFG --job-name v240-phase1a-medium-L384-nr-nt-pf8-mix$MIX $CK \

@@ -1,0 +1,7 @@
+# v2.4.0 nr_nt pf8 ligand-mix experiment, mix F phase 2a_full: TRUNK UNFROZEN, 200 epochs, mix A data (= phase2a_full mixA with the mix F run dir).
+defaults:
+  - phase2a_full_medium_v240_nr_nt_pf8_mixA
+  - _self_
+train:
+  comment: "v2.4.0-phase2a-full-diffusion-medium-L384-nr-nt-pf8-mixF"
+  run_dir: "runs/v2.4.0/phase2a_full/medium_diffusion_L384_nr_nt_pf8_mixF"

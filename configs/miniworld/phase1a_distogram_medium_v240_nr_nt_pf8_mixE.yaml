@@ -1,0 +1,9 @@
+# v2.4.0 nr_nt pf8 ligand-mix experiment, mix E (curriculum): mix B phase-1a epoch=0800.pt (model + optimizer + EMA + step) -> mix A data for 200 more 1a epochs (800 -> 1000), then 1b / 2a on mix A.
+# Data = mix A (no monomer distillation, ligand 35 %). The launcher passes the mix B checkpoint with INIT_CKPT on the first attempt.
+defaults:
+  - phase1a_distogram_medium_v240_nr_nt_pf8_mixA
+  - _self_
+train:
+  comment: "v2.4.0-phase1a-distogram-medium-L384-nr-nt-pf8-mixE"
+  run_dir: "runs/v2.4.0/phase1a/medium_distogram_L384_nr_nt_pf8_mixE"
+  num_epoch: 1000
