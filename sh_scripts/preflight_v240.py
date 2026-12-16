@@ -11,7 +11,7 @@ Checks (exit status 1 on any problem):
     start rebuilding 26M rows into a directory you cannot write
   * every LMDB / metadata path is readable and the run directory is writable
   * train_item is a multiple of GPUs x grad_accum x num_batch (the graph trainer asserts it) and the effective batch is 256
-  * phase 1b: the phase-1a run exists and has written epoch=0800.pt
+  * phase 1b: its own run exists (resubmit), or the phase-1a checkpoint it starts from (--start-ckpt) does
   * W&B: your own credentials exist, and nothing points at the repo owner's W&B server or team
 """
 
@@ -127,6 +127,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--phase", choices=("1a", "1b"), default="1a")
     parser.add_argument("--gpus", type=int, default=4)
     parser.add_argument(
+        "--start-ckpt",
+        type=Path,
+        help="phase 1b: the phase-1a checkpoint a new 1b run starts from",
+    )
+    parser.add_argument(
         "overrides", nargs="*", help="Hydra overrides, as passed to the trainer"
     )
     args = parser.parse_args(argv)
@@ -221,14 +226,15 @@ def main(argv: list[str] | None = None) -> int:
 
     latest = run_root / "latest_run.txt"
     if args.phase == "1b":
-        run = Path(latest.read_text().split()[0]) if latest.is_file() else None
-        if run is None:
+        if latest.is_file():
+            print(f"[preflight] resuming the phase-1b run {latest.read_text().split()[0]}")
+        elif args.start_ckpt is None or not args.start_ckpt.is_file():
             problems.append(
-                f"phase 1b continues the phase-1a run, but {latest} does not exist"
+                f"a new phase-1b run starts from a phase-1a checkpoint, but --start-ckpt {args.start_ckpt} does not exist"
             )
-        elif not (run / "checkpoints" / f"epoch={PHASE_1A_EPOCHS:04d}.pt").is_file():
-            problems.append(
-                f"phase 1a has not finished: {run}/checkpoints/epoch={PHASE_1A_EPOCHS:04d}.pt does not exist"
+        else:
+            print(
+                f"[preflight] new phase-1b run in {run_root}, starting from {args.start_ckpt}"
             )
     elif latest.is_file():
         run = Path(latest.read_text().split()[0])

@@ -11,10 +11,12 @@ Three things this adds on top of upstream:
   ``<pred_dir>/<target>/<target>_seed{s}_sample{k}_pred.cif`` (the older 1x25
   layout ``<target>_s{k}_pred.cif`` is also accepted and mapped to seed 0).
 * **an ``ost`` on PATH** — ``evaluation/eval_by_ost.py`` shells out to a bare
-  ``ost``; this cluster has none, so ``upstream/bin/ost`` runs the upstream
-  OpenStructure container through singularity. Pull it once with::
-
-      singularity pull ost.sif docker://registry.scicore.unibas.ch/schwede/openstructure:latest
+  ``ost``; this cluster has none, so ``<upstream>/bin/ost`` provides one. In psk6950's
+  checkout it runs OpenStructure 2.8.0, the aivant conda build upstream
+  ``environment.yml`` pins, from ``upstream/ost_env`` (the scicore ``:latest``
+  container rejects files with residues whose one-letter code is "?", e.g. OGC/LTU/KBE).
+  ``--upstream`` runs another checkout of the same code with its own ``bin/ost`` and
+  ``.venv``.
 
 * **an interpreter with the upstream deps** — DockQv2 needs biopython and parallelbar,
   which the pixi env does not carry. ``upstream/.venv`` is a --system-site-packages venv
@@ -150,11 +152,18 @@ def main() -> None:
         help="Evaluation root; results land in <eval-dir>/<name>/.",
     )
     ap.add_argument(
+        "--upstream",
+        type=Path,
+        default=UPSTREAM,
+        help="FoldBench checkout to run (evaluate.py, task_score_summary.py), with an "
+        "`ost` runner in <upstream>/bin. Default: psk6950's.",
+    )
+    ap.add_argument(
         "--python",
         type=Path,
-        default=UPSTREAM / ".venv" / "bin" / "python",
+        default=None,
         help="Interpreter for the upstream scripts (needs biopython/parallelbar; "
-        "see module docstring).",
+        "see module docstring). Default: <upstream>/.venv/bin/python.",
     )
     ap.add_argument(
         "--name", required=True, help="Algorithm name (a column in the summary)."
@@ -180,12 +189,13 @@ def main() -> None:
     args.pred_dir = args.pred_dir.resolve()
     args.eval_dir = args.eval_dir.resolve()
     args.ground_truth = args.ground_truth.resolve()
+    args.upstream = args.upstream.resolve()
+    if args.python is None:  # not resolved: a venv's python is a symlink to its base
+        args.python = args.upstream / ".venv" / "bin" / "python"
 
-    ost_shim = UPSTREAM / "bin"
-    if not (UPSTREAM / "images" / "ost.sif").exists():
-        sys.exit(
-            f"no OpenStructure image at {UPSTREAM / 'images' / 'ost.sif'} — see module docstring"
-        )
+    ost_shim = args.upstream / "bin"
+    if not (ost_shim / "ost").exists():
+        sys.exit(f"no ost runner at {ost_shim / 'ost'} — see module docstring")
 
     eval_sub = args.eval_dir / args.name
     ref_csv = eval_sub / "prediction_reference.csv"
@@ -221,7 +231,7 @@ def main() -> None:
             *args.targets,
         ]
         print("+", " ".join(cmd))
-        subprocess.run(cmd, cwd=UPSTREAM, env=env, check=True)
+        subprocess.run(cmd, cwd=args.upstream, env=env, check=True)
 
     # A pass that produced no rows still leaves a headerless csv behind (DockQv2 does
     # this when every target failed to parse), and task_score_summary reads it
@@ -255,7 +265,7 @@ def main() -> None:
             metric_type,
         ]
         print("+", " ".join(cmd))
-        subprocess.run(cmd, cwd=UPSTREAM, env=env, check=True)
+        subprocess.run(cmd, cwd=args.upstream, env=env, check=True)
         print(f"-> {out}")
 
 
