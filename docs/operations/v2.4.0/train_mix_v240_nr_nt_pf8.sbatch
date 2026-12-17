@@ -17,6 +17,8 @@
 # the data mix is this MIX config); A1_EP = the 1a epoch 1b starts from (default 0800); B1_EP = the 1b epoch the 2a seed is made from (default 0900).
 # 4 GPUs x grad_accum 64 = 256 samples per optimizer step (as the 8-GPU / 2-GPU runs of this line), 80 CPUs, 512G. Node on the command line (-w).
 #   sbatch --job-name=mix_2a_A -w node02 --export=ALL,PHASE=2a,MIX=A docs/operations/v2.4.0/train_mix_v240_nr_nt_pf8.sbatch
+# A2_EP: seed phase 2a from this mix's phase-1a epoch instead of its phase-1b epoch (skips phase 1b; root/config suffix _from1a$A2_EP),
+#   e.g. --export=ALL,PHASE=2afull,MIX=A,A2_EP=0400
 # A restart (crash, requeue) resumes from the newest last.pt of the run root (up to 5 attempts, stops when no new checkpoint appears).
 # Env binaries via PATH (no `pixi run` on the shared env).
 set -uo pipefail
@@ -51,19 +53,30 @@ elif [ "$PHASE" = 1b ]; then
   export MW_PACKED_LOADER=1 MW_COMPACT_MSA=1 MW_SKIP_UNREAD_STRUCTURE=1
 elif [ "$PHASE" = 2a ] || [ "$PHASE" = 2afull ]; then
   # 2a = frozen trunk (150 epochs); 2afull = TRUNK UNFROZEN, trunk + head train together (200 epochs). Both start from the same seed.
+  # A2_EP (weight experiment 2026-12-17): seed from this mix's phase-1a epoch=$A2_EP instead of its phase-1b epoch, i.e. skip phase 1b
+  # entirely; run root and config take the suffix _from1a$A2_EP.
+  if [ -n "${A2_EP:-}" ]; then SUF=_from1a$A2_EP; else SUF=""; fi
   if [ "$PHASE" = 2afull ]; then
-    ROOT=/home/psk6950/MiniWorld/runs/v2.4.0/phase2a_full/medium_diffusion_L384_nr_nt_pf8_mix$MIX
-    CFG=configs/miniworld/phase2a_full_medium_v240_nr_nt_pf8_mix$MIX.yaml; JN=v240-phase2a-full-medium-L384-nr-nt-pf8-mix$MIX
+    ROOT=/home/psk6950/MiniWorld/runs/v2.4.0/phase2a_full/medium_diffusion_L384_nr_nt_pf8_mix$MIX$SUF
+    CFG=configs/miniworld/phase2a_full_medium_v240_nr_nt_pf8_mix$MIX$SUF.yaml; JN=v240-phase2a-full-medium-L384-nr-nt-pf8-mix$MIX$SUF
   else
-    ROOT=/home/psk6950/MiniWorld/runs/v2.4.0/phase2a/medium_diffusion_L384_nr_nt_pf8_mix$MIX
-    CFG=configs/miniworld/phase2a_diffusion_medium_v240_nr_nt_pf8_mix$MIX.yaml; JN=v240-phase2a-medium-L384-nr-nt-pf8-mix$MIX
+    ROOT=/home/psk6950/MiniWorld/runs/v2.4.0/phase2a/medium_diffusion_L384_nr_nt_pf8_mix$MIX$SUF
+    CFG=configs/miniworld/phase2a_diffusion_medium_v240_nr_nt_pf8_mix$MIX$SUF.yaml; JN=v240-phase2a-medium-L384-nr-nt-pf8-mix$MIX$SUF
   fi
-  # seed = online EMA of this mix's own phase-1b epoch=0900.pt (made once by make_seed_v240.py; refuses if 1b did not reach epoch 900)
-  B1=/home/psk6950/MiniWorld/runs/v2.4.0/phase1b/medium_distogram_L768_nr_nt_pf8_mix$MIX/run1/checkpoints/epoch=${B1_EP:-0900}.pt
-  SEED=/home/psk6950/MiniWorld/runs/v2.4.0/phase2a/medium_diffusion_L384_nr_nt_pf8_mix$MIX/seed_ema1b${B1_EP:-0900}/epoch=${B1_EP:-0900}_ema.pt
+  # seed = online EMA of this mix's own phase-1b epoch=0900.pt (made once by make_seed_v240.py; refuses if 1b did not reach epoch 900),
+  # or of its phase-1a epoch=$A2_EP when A2_EP is set
+  if [ -n "${A2_EP:-}" ]; then
+    B1=$(sed -n 1p /home/psk6950/MiniWorld/runs/v2.4.0/phase1a/medium_distogram_L384_nr_nt_pf8_mix$MIX/latest_run.txt)/checkpoints/epoch=$A2_EP.pt
+    SEED=/home/psk6950/MiniWorld/runs/v2.4.0/phase2a/medium_diffusion_L384_nr_nt_pf8_mix$MIX/seed_ema1a$A2_EP/epoch=${A2_EP}_ema.pt
+    SEED_EP=$((10#$A2_EP)); SEED_WHAT="phase-1a epoch=$A2_EP"
+  else
+    B1=/home/psk6950/MiniWorld/runs/v2.4.0/phase1b/medium_distogram_L768_nr_nt_pf8_mix$MIX/run1/checkpoints/epoch=${B1_EP:-0900}.pt
+    SEED=/home/psk6950/MiniWorld/runs/v2.4.0/phase2a/medium_diffusion_L384_nr_nt_pf8_mix$MIX/seed_ema1b${B1_EP:-0900}/epoch=${B1_EP:-0900}_ema.pt
+    SEED_EP=$((10#${B1_EP:-0900})); SEED_WHAT="phase-1b epoch=${B1_EP:-0900}"
+  fi
   if [ ! -f "$SEED" ]; then
-    [ -f "$B1" ] || { echo "phase-1b checkpoint missing ($B1): mix $MIX 1b did not reach epoch 900, not starting 2a"; exit 1; }
-    python docs/operations/v2.4.0/make_seed_v240.py "$B1" $((10#${B1_EP:-0900})) "$SEED" || { echo "seed from $B1 failed"; exit 2; }
+    [ -f "$B1" ] || { echo "$SEED_WHAT checkpoint missing ($B1): not starting 2a"; exit 1; }
+    python docs/operations/v2.4.0/make_seed_v240.py "$B1" "$SEED_EP" "$SEED" || { echo "seed from $B1 failed"; exit 2; }
   fi
 else
   echo "PHASE must be 1a, 1b, 2a or 2afull"; exit 1
