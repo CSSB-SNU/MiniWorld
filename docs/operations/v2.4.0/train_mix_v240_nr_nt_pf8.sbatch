@@ -11,7 +11,7 @@
 #SBATCH --time=8-00:00:00
 #SBATCH --output=/home/psk6950/MiniWorld-scratch/mix-exp/logs/train_%x_%j.out
 #SBATCH --error=/home/psk6950/MiniWorld-scratch/mix-exp/logs/train_%x_%j.out
-# v2.4.0 nr_nt pf8 ligand-mix experiment (2026-12-01): PHASE=1a (from scratch, 800 epochs), 1b (L768, 800 -> 900 from the 1a epoch=0800.pt), 2a (frozen epoch-900 EMA trunk of the same mix's phase 1b, 150 epochs) or 2afull (same seed, TRUNK UNFROZEN, 200 epochs),
+# v2.4.0 nr_nt pf8 ligand-mix experiment (2026-12-01): PHASE=1a (from scratch, 800 epochs), 1b (L768, 800 -> 900 from the 1a epoch=0800.pt), 2a (frozen epoch-900 EMA trunk of the same mix's phase 1b) or 2afull (same seed, TRUNK UNFROZEN); both 100 epochs (user 2026-12-18),
 # 2a seeds from the same mix's phase-1b epoch=0900.pt EMA. MIX=A (no monomer distillation, ligand 35 %) or B (monomer distillation 49 %, ligand 20 %); configs/miniworld/phase{1a,2a}_..._nr_nt_pf8_mix{A,B}.yaml.
 # Curriculum mixes (E, F; 2026-12-13): INIT_CKPT = the 1a checkpoint of another mix to continue from on the first 1a attempt (full resume: model, optimizer, EMA, epoch/step;
 # the data mix is this MIX config); A1_EP = the 1a epoch 1b starts from (default 0800); B1_EP = the 1b epoch the 2a seed is made from (default 0900).
@@ -52,7 +52,7 @@ elif [ "$PHASE" = 1b ]; then
   [ -f "$RUN/checkpoints/last.pt" ] || [ -f "$SRC" ] || { echo "phase-1a epoch=${A1_EP:-0800}.pt missing ($SRC)"; exit 1; }
   export MW_PACKED_LOADER=1 MW_COMPACT_MSA=1 MW_SKIP_UNREAD_STRUCTURE=1
 elif [ "$PHASE" = 2a ] || [ "$PHASE" = 2afull ]; then
-  # 2a = frozen trunk (150 epochs); 2afull = TRUNK UNFROZEN, trunk + head train together (200 epochs). Both start from the same seed.
+  # 2a = frozen trunk; 2afull = TRUNK UNFROZEN, trunk + head train together. Both start from the same seed and stop at 100 epochs (user 2026-12-18).
   # A2_EP (weight experiment 2026-12-17): seed from this mix's phase-1a epoch=$A2_EP instead of its phase-1b epoch, i.e. skip phase 1b
   # entirely; run root and config take the suffix _from1a$A2_EP.
   if [ -n "${A2_EP:-}" ]; then SUF=_from1a$A2_EP; else SUF=""; fi
