@@ -1,0 +1,9 @@
+# v2.4.0 nr_nt pf8 distillation-ratio sweep (2026-12-20): mix I phase 2a_full seeded from the mix-I phase-1a epoch-400 EMA,
+# phase 1b skipped -- phase 1a itself stops at 400 epochs, so this is mix I's only 2a path.  TRUNK UNFROZEN, 100 epochs.
+defaults:
+  - phase2a_full_medium_v240_nr_nt_pf8_mixI
+  - _self_
+train:
+  comment: "v2.4.0-phase2a-full-diffusion-medium-L384-nr-nt-pf8-mixI-from1a0400"
+  run_dir: "runs/v2.4.0/phase2a_full/medium_diffusion_L384_nr_nt_pf8_mixI_from1a0400"
+  num_epoch: 100

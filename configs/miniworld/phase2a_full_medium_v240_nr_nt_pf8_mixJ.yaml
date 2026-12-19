@@ -1,0 +1,18 @@
+# v2.4.0 phase 2a_full nr_nt pf8, MIX J of the distillation-ratio sweep: phase2a_diffusion_medium_v240_nr_nt_pf8_mixJ with the
+# TRUNK UNFROZEN, exactly as phase2a_full_medium_v240_nr_nt_pf8_mixD: one learning rate for every parameter, distogram aux loss
+# 0.03, 100 epochs from epoch 0.
+defaults:
+  - phase2a_diffusion_medium_v240_nr_nt_pf8_mixJ
+  - _self_
+train:
+  comment: "v2.4.0-phase2a-full-diffusion-medium-L384-nr-nt-pf8-mixJ"
+  run_dir: "runs/v2.4.0/phase2a_full/medium_diffusion_L384_nr_nt_pf8_mixJ"
+  num_epoch: 100
+  trunk_lr_scale: 1.0
+  param_policy:
+    freeze: []
+    default: load_existing
+model:
+  freeze_trunk: false
+loss:
+  distogram_loss: 0.03

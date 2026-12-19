@@ -1,0 +1,17 @@
+# v2.4.0 phase 2a nr_nt pf8, MIX I of the distillation-ratio sweep (2026-12-20); base of phase2a_full_..._mixI.
+# Same data as phase1a_distogram_medium_v240_nr_nt_pf8_mixI: distillation 20 %, ligand 35 % of all samples.
+defaults:
+  - phase2a_diffusion_medium_v240_nr_nt_pf8_mixB
+  - _self_
+data:
+  train_db:
+    source_weights:
+      pdb: 0.78
+      disordered_pdb: 0.02
+      protein_monomer: 0.198
+      short_protein_monomer: 0.002
+  sampler:
+    protein_ligand: 65.12
+train:
+  comment: "v2.4.0-phase2a-diffusion-medium-L384-nr-nt-pf8-mixI"
+  run_dir: "runs/v2.4.0/phase2a/medium_diffusion_L384_nr_nt_pf8_mixI"
