@@ -15,3 +15,4 @@ data:
 train:
   comment: "v2.4.0-phase1a-distogram-medium-L384-nr-nt-pf8-mixG"
   run_dir: "runs/v2.4.0/phase1a/medium_distogram_L384_nr_nt_pf8_mixG"
+  num_epoch: 400   # user 2026-12-19: phase 1a trains 400 epochs from mix G on (2a seeds from epoch=0400.pt)
