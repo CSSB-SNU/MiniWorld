@@ -1,0 +1,12 @@
+# v2.4.0 nr_nt pf8 ligand-mix experiment, mix H (curriculum, 2026-12-18): mix A phase-1a epoch=0400.pt (model + optimizer + EMA + step)
+# -> mix D data for 200 more 1a epochs (400 -> 600).  The mirror of mix F, which went the other way (mix B ep400 -> mix A data):
+# here the run starts on the ligand-rich, distillation-free mix A and then switches to mix D (monomer distillation 49 %, ligand 35 %).
+# Data = mix D.  The launcher passes the mix A checkpoint with INIT_CKPT on the first attempt:
+#   sbatch --job-name=mix_1a_H -w node02 --export=ALL,PHASE=1a,MIX=H,INIT_CKPT=<mixA run>/checkpoints/epoch=0400.pt ...
+defaults:
+  - phase1a_distogram_medium_v240_nr_nt_pf8_mixD
+  - _self_
+train:
+  comment: "v2.4.0-phase1a-distogram-medium-L384-nr-nt-pf8-mixH"
+  run_dir: "runs/v2.4.0/phase1a/medium_distogram_L384_nr_nt_pf8_mixH"
+  num_epoch: 600
