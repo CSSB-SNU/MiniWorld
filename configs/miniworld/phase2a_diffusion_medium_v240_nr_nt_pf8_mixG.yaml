@@ -1,0 +1,11 @@
+# v2.4.0 phase 2a nr_nt pf8, MIX G of the ligand-mix experiment (2026-12-19); base of phase2a_full_..._mixG.
+# Mix G = mix D with protein_ligand 200 -> 895.61 (ligand 45 % of all samples, distillation 49 %, all other PDB types 4.0 %).
+defaults:
+  - phase2a_diffusion_medium_v240_nr_nt_pf8_mixD
+  - _self_
+data:
+  sampler:
+    protein_ligand: 895.61
+train:
+  comment: "v2.4.0-phase2a-diffusion-medium-L384-nr-nt-pf8-mixG"
+  run_dir: "runs/v2.4.0/phase2a/medium_diffusion_L384_nr_nt_pf8_mixG"
