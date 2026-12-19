@@ -1,0 +1,10 @@
+# v2.4.0 nr_nt pf8 ligand-mix experiment (2026-12-20): mix H phase 2a_full seeded from the mix-H phase-1a epoch-600 EMA.
+# Mix H's phase 1a is the curriculum mix A ep400 -> mix D data for 200 epochs, so 600 is where it ends and phase 1b is skipped,
+# as for every mix since the 2026-12-18 measurement that skipping 1b costs only 2-4 pp.  TRUNK UNFROZEN, 100 epochs.
+defaults:
+  - phase2a_full_medium_v240_nr_nt_pf8_mixH
+  - _self_
+train:
+  comment: "v2.4.0-phase2a-full-diffusion-medium-L384-nr-nt-pf8-mixH-from1a0600"
+  run_dir: "runs/v2.4.0/phase2a_full/medium_diffusion_L384_nr_nt_pf8_mixH_from1a0600"
+  num_epoch: 100

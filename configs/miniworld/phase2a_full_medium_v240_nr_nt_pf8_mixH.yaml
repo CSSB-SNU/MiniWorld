@@ -1,0 +1,10 @@
+# v2.4.0 nr_nt pf8 ligand-mix experiment, mix H phase 2a_full: TRUNK UNFROZEN, 100 epochs (user 2026-12-18: phase 2a stops at 100),
+# mix D data -- the data mix H's phase 1a ended on (= phase2a_full mixD with the mix H run dir), exactly as mix E / mix F take
+# the mix A data they ended on.
+defaults:
+  - phase2a_full_medium_v240_nr_nt_pf8_mixD
+  - _self_
+train:
+  comment: "v2.4.0-phase2a-full-diffusion-medium-L384-nr-nt-pf8-mixH"
+  run_dir: "runs/v2.4.0/phase2a_full/medium_diffusion_L384_nr_nt_pf8_mixH"
+  num_epoch: 100
