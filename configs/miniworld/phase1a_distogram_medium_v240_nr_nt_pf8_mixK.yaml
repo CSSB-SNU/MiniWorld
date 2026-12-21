@@ -1,0 +1,24 @@
+# v2.4.0 phase 1a nr_nt pf8, MIX K of the ligand-mix experiment (2026-12-21): the extreme end of the ligand axis --
+# protein-ligand raised to 49.0 % of ALL samples, i.e. the hard ceiling of these source weights, with distillation left at 49 %.
+# Source weights = mix B / mix D / mix G (pdb 0.5, disordered 0.02, protein_monomer 0.495, short 0.005), so the PDB share is
+# 0.5/1.02 = 0.490196 and that IS the ceiling for the ligand share.  PDB sampler protein_ligand 895.61 -> 199920, every other
+# type unchanged (their sum stays 80.0, total 200000):
+#   ligand          0.490196 x 199920/200000 = 49.0000 %   (mix G 45.00 %, mix D 35.0 %)
+#   all other PDB   0.490196 x     80/200000 =  0.0196 %   (mix G 4.02 %), of which PPI 0.0061 %, RNA 0.0049 %, DNA 0.0025 %
+#   distillation    (0.495 + 0.005)/1.02     = 49.0196 %   (unchanged)
+# The weight is 223x mix G's because the ligand share is asymptotic in it: 45 -> 49 % is not one more step of the same size,
+# it is the last 4 points of headroom collapsing onto the ceiling.  Over a 400-epoch run (100 steps x 256 = 25,600 samples an
+# epoch, 10.24 M in total) the non-ligand PDB types together contribute ~2,000 samples: ~630 protein-protein, ~500 protein-rna,
+# ~250 protein-dna, ~250 antibody-protein.  With grad_accum 128 on 2 GPUs most optimizer steps contain none of them at all, so
+# every non-ligand FoldBench column of this run is an extrapolation from near-zero training signal and must be read that way.
+# Deliberately extreme (user 2026-12-21): it bounds what the ligand share alone can buy while distillation is held at 49 %.
+defaults:
+  - phase1a_distogram_medium_v240_nr_nt_pf8_mixD
+  - _self_
+data:
+  sampler:
+    protein_ligand: 199920.0
+train:
+  comment: "v2.4.0-phase1a-distogram-medium-L384-nr-nt-pf8-mixK"
+  run_dir: "runs/v2.4.0/phase1a/medium_distogram_L384_nr_nt_pf8_mixK"
+  num_epoch: 400   # user 2026-12-19: phase 1a trains 400 epochs from mix G on (2a seeds from epoch=0400.pt)

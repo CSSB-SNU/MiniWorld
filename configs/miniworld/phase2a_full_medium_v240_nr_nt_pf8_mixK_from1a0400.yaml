@@ -1,0 +1,10 @@
+# v2.4.0 nr_nt pf8 weight experiment (2026-12-21): mix K phase 2a_full seeded DIRECTLY from the mix-K phase-1a epoch-400 EMA,
+# skipping phase 1b (L768) entirely -- from mix G on, phase 1a itself stops at 400 epochs (user 2026-12-19), so this is the
+# only 2a path for mix K.  TRUNK UNFROZEN, 100 epochs.  Everything else is phase2a_full_medium_v240_nr_nt_pf8_mixK.
+defaults:
+  - phase2a_full_medium_v240_nr_nt_pf8_mixK
+  - _self_
+train:
+  comment: "v2.4.0-phase2a-full-diffusion-medium-L384-nr-nt-pf8-mixK-from1a0400"
+  run_dir: "runs/v2.4.0/phase2a_full/medium_diffusion_L384_nr_nt_pf8_mixK_from1a0400"
+  num_epoch: 100
