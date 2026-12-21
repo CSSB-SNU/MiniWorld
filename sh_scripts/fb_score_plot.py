@@ -44,6 +44,7 @@ sys.path[:0] = [str(REPO / "scripts"), str(REPO / "sh_scripts")]
 import fb_score_extras as fx  # noqa: E402
 import foldbench_compare as fc  # noqa: E402
 
+FONT_SCALE = 1.0
 SURFACE, INK, INK2, MUTED, GRID, AXIS = "#fcfcfb", "#0b0b0b", "#52514e", "#898781", "#e1e0d9", "#c3c2b7"
 OURS, ORACLE, PUBLISHED = "#eb6834", "#f39a77", "#898781"
 CATS = {
@@ -153,8 +154,9 @@ def fmt(metric: str, v: float) -> str:
     return f"{v:.1f}" if metric.endswith("%") or metric in LOWER_BETTER else f"{v:.2f}"
 
 
-def tip_label(ax, y, v, text, fill, size=7.5, weight="normal"):
+def tip_label(ax, y, v, text, fill, size=None, weight="normal"):
     """Value at the bar tip; inside the bar end (white / near-black by fill) when it would not fit outside."""
+    size = FONT_SCALE * 7.5 if size is None else size
     bb = ax.get_window_extent()
     xa, xb = ax.get_xlim()
     per_pt = (xb - xa) / bb.width * ax.figure.dpi / 72.0
@@ -162,7 +164,10 @@ def tip_label(ax, y, v, text, fill, size=7.5, weight="normal"):
     if v + pad + width <= xb:
         ax.text(v + pad, y, text, va="center", ha="left", fontsize=size, color=INK, fontweight=weight, zorder=4)
     else:
-        ink = "#ffffff" if fill == OURS else INK
+        # white on any dark bar, not just the one orange it used to test for: with several run colours the near-black
+        # label was being drawn inside a dark blue/green bar and could not be read (asked 2026-12-17)
+        r, g, b = (int(str(fill).lstrip("#")[i:i + 2], 16) / 255 for i in (0, 2, 4))
+        ink = "#ffffff" if (0.2126 * r + 0.7152 * g + 0.0722 * b) < 0.6 else INK
         ax.text(v - pad, y, text, va="center", ha="right", fontsize=size, color=ink, fontweight=weight, zorder=4)
 
 
@@ -173,8 +178,8 @@ def style(ax, xlim, xticks, ylabels: bool):
     ax.set_xticks(xticks)
     ax.set_yticks(ROW_Y)
     ax.set_yticklabels([lbl for _, lbl in ROWS] if ylabels else [])
-    ax.tick_params(axis="y", length=0, pad=6, labelsize=8.5, labelcolor=INK2)
-    ax.tick_params(axis="x", length=0, labelsize=7.5, labelcolor=MUTED)
+    ax.tick_params(axis="y", length=0, pad=6, labelsize=FONT_SCALE * 8.5, labelcolor=INK2)
+    ax.tick_params(axis="x", length=0, labelsize=FONT_SCALE * 7.5, labelcolor=MUTED)
     for s in ax.spines.values():
         s.set_visible(False)
     ax.grid(axis="x", color=GRID, lw=0.7, zorder=0)
@@ -206,19 +211,19 @@ def bars_panel(ax, cat, metric, values, ylabels):
 
 def panel_title(ax, top: str | None, sub: str):
     if top:
-        ax.text(0, 1.16, top, transform=ax.transAxes, fontsize=10, color=INK, fontweight="bold", va="bottom")
-    ax.text(0, 1.03, sub, transform=ax.transAxes, fontsize=8, color=INK2, va="bottom")
+        ax.text(0, 1.16, top, transform=ax.transAxes, fontsize=FONT_SCALE * 10, color=INK, fontweight="bold", va="bottom")
+    ax.text(0, 1.03, sub, transform=ax.transAxes, fontsize=FONT_SCALE * 8, color=INK2, va="bottom")
 
 
 def legend(fig, x, y):
     fig.legend(handles=[Patch(color=c, label=t) for c, t in LEGEND], loc="upper left", bbox_to_anchor=(x, y), ncol=1,
-               frameon=False, fontsize=8.5, labelcolor=INK2, handlelength=1.3, handleheight=0.9, labelspacing=0.45,
+               frameon=False, fontsize=FONT_SCALE * 8.5, labelcolor=INK2, handlelength=1.3, handleheight=0.9, labelspacing=0.45,
                borderaxespad=0)
 
 
 def header(fig, x, title, subtitle):
-    fig.text(x, 0.992, title, fontsize=13, color=INK, fontweight="bold", va="top")
-    fig.text(x, 0.992 - 0.42 / fig.get_figheight(), subtitle, fontsize=8.5, color=INK2, va="top")
+    fig.text(x, 0.992, title, fontsize=FONT_SCALE * 13, color=INK, fontweight="bold", va="top")
+    fig.text(x, 0.992 - 0.42 / fig.get_figheight(), subtitle, fontsize=FONT_SCALE * 8.5, color=INK2, va="top")
 
 
 def save(fig, out: Path, stem: str):
@@ -245,7 +250,7 @@ def fig_headline(values, out, title):
         panel_title(ax, CATS[cat], f"{METRIC_LABEL.get(metric, metric)} · n = {n}")
     header(fig, 0.012, title, "FoldBench headline metric per class, next to the five methods in the FoldBench paper")
     legend(fig, 0.012, 0.912)
-    fig.text(0.012, 0.012, FOOT, fontsize=7.2, color=MUTED, va="bottom", wrap=True)
+    fig.text(0.012, 0.012, FOOT, fontsize=FONT_SCALE * 7.2, color=MUTED, va="bottom", wrap=True)
     save(fig, out, "foldbench_headline")
 
 
@@ -261,7 +266,7 @@ def fig_all(values, out, title):
     header(fig, 0.012, title, "Every FoldBench category metric, next to the five methods in the FoldBench paper "
            "(lDDT is stereochemistry-checked by OpenStructure: see foldbench_lddt_geometry)")
     legend(fig, 0.012, 0.962)
-    fig.text(0.012, 0.006, FOOT, fontsize=7.2, color=MUTED, va="bottom", wrap=True)
+    fig.text(0.012, 0.006, FOOT, fontsize=FONT_SCALE * 7.2, color=MUTED, va="bottom", wrap=True)
     save(fig, out, "foldbench_all_metrics")
 
 
@@ -281,7 +286,7 @@ def fig_lddt(values, raw, paper, geom, out, title):
         o = v["ours_best"][0]
         ax.scatter([o], [i], s=46, color=ORACLE, zorder=4, **ring)
         # above the dot: beside it, the label can land on a published dot once ours is inside their range (epoch 100)
-        ax.text(o, i - 0.2, f"{o:.2f}", ha="center", va="bottom", fontsize=7.5, color=INK, fontweight="bold", zorder=5)
+        ax.text(o, i - 0.2, f"{o:.2f}", ha="center", va="bottom", fontsize=FONT_SCALE * 7.5, color=INK, fontweight="bold", zorder=5)
     ax.set_yticks(range(len(cats)))
     ax.set_yticklabels([CATS[c] for c in cats])
     ax.set_ylim(len(cats) - 0.5, -0.6)
@@ -313,8 +318,8 @@ def fig_lddt(values, raw, paper, geom, out, title):
     ax.set_ylim(0, 1)
     ax.set_xticks([0, 0.2, 0.4, 0.6, 0.8, 1.0])
     ax.set_yticks([0, 0.2, 0.4, 0.6, 0.8, 1.0])
-    ax.set_xlabel("TM-score (global fold)", fontsize=8, color=INK2)
-    ax.set_ylabel("lDDT (stereochemistry-checked)", fontsize=8, color=INK2)
+    ax.set_xlabel("TM-score (global fold)", fontsize=FONT_SCALE * 8, color=INK2)
+    ax.set_ylabel("lDDT (stereochemistry-checked)", fontsize=FONT_SCALE * 8, color=INK2)
     _chrome(ax, grid_axis="both")
     panel_title(ax, "Monomer protein: global fold vs lDDT",
                 f"Per target: this model's highest-lDDT prediction of 25 vs AlphaFold 3 (n = {len(ours)})\n"
@@ -343,7 +348,7 @@ def fig_lddt(values, raw, paper, geom, out, title):
         tip_label(ax, i, geom[c][0], f"{geom[c][0]:.0f}", ORACLE)
     lo, hi = min(geom[c][2] for c in gc), max(geom[c][2] for c in gc)
     alo, ahi = min(geom[c][3] for c in gc), max(geom[c][3] for c in gc)
-    ax.set_xlabel("over-long bonds per predicted structure (median)", fontsize=8, color=INK2)
+    ax.set_xlabel("over-long bonds per predicted structure (median)", fontsize=FONT_SCALE * 8, color=INK2)
     panel_title(ax, "Over-long bonds per prediction",
                 f"{alo:g}–{ahi:g}% of predictions have at least one; {lo:.0f}–{hi:.0f}% of these\n"
                 "bonds join consecutive residues (peptide C–N, nucleic O3′–P)")
@@ -354,18 +359,18 @@ def fig_lddt(values, raw, paper, geom, out, title):
                                label="This model, the best of its 25 predictions (right panel: all 25)"),
                         Line2D([], [], ls="", marker="o", ms=7, color=PUBLISHED,
                                label="Other methods, the prediction each ranked first (middle panel: AlphaFold 3 only)")],
-               loc="upper left", bbox_to_anchor=(0.012, 0.86), ncol=2, frameon=False, fontsize=8.5, labelcolor=INK2,
+               loc="upper left", bbox_to_anchor=(0.012, 0.86), ncol=2, frameon=False, fontsize=FONT_SCALE * 8.5, labelcolor=INK2,
                borderaxespad=0, handletextpad=0.4, columnspacing=1.6)
     fig.text(0.012, 0.012, "lDDT here is OpenStructure's stereochemistry-checked lDDT, the number FoldBench reports for "
              "every method: residues with a bond, angle or clash far outside tolerance are removed first. Bad bonds from "
              f"the per-prediction OpenStructure results (model_bad_bonds); {alo:g}–{ahi:g}% of predictions have at least one.",
-             fontsize=7.2, color=MUTED, va="bottom", wrap=True)
+             fontsize=FONT_SCALE * 7.2, color=MUTED, va="bottom", wrap=True)
     save(fig, out, "foldbench_lddt_geometry")
 
 
 def _chrome(ax, grid_axis):
-    ax.tick_params(length=0, labelsize=7.5, labelcolor=INK2)
-    ax.tick_params(axis="y", labelsize=8.5)
+    ax.tick_params(length=0, labelsize=FONT_SCALE * 7.5, labelcolor=INK2)
+    ax.tick_params(axis="y", labelsize=FONT_SCALE * 8.5)
     for s in ax.spines.values():
         s.set_visible(False)
     ax.grid(axis=grid_axis, color=GRID, lw=0.7, zorder=0)

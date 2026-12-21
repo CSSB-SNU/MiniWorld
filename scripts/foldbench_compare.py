@@ -135,6 +135,8 @@ def category_metrics(rows: list[dict], cat: str) -> dict[str, float | None]:
             else None,
             "lDDT-LP": avg("lddt-lp"),
             "lDDT-PLI": avg("lddt-pli"),
+            # the ligand RMSD itself, the first half of the success condition (asked 2026-12-17)
+            "RMSD": avg("rmsd"),
         }
     return {
         "GDT-TS": avg("gdt-ts"),

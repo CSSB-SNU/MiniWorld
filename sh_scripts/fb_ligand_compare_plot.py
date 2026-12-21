@@ -1,4 +1,4 @@
-"""Protein-ligand FoldBench success of two runs, split into its two conditions (asked 2026-12-10: "why success rate of protein-ligand so low
+"""Protein-ligand FoldBench success of two OR MORE runs, split into its two conditions (asked 2026-12-10: "why success rate of protein-ligand so low
 even though it has high lddt-lp and lddt-pli?").
 
 FoldBench's ligand success needs BOTH ligand RMSD < 2 A (ligand placed in its true pose, after superposing the pocket) AND lDDT-PLI > 0.8
@@ -15,6 +15,7 @@ usage: fb_ligand_compare_plot.py --run <eval_dir> <name> <label> --run <eval_dir
 from __future__ import annotations
 
 import argparse
+import os
 from pathlib import Path
 
 import matplotlib
@@ -24,7 +25,8 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
-COLORS = ["#2a78d6", "#eb6834"]
+COLORS = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100"]  # dataviz categorical slots, in run order
+FONT_SCALE = 1.0
 INK, MUTED, GRID, BG = "#1f1f1f", "#6b6b6b", "#e4e2dc", "#fcfbf9"
 KEY = ["pdb_id", "native_chain_id_1", "native_chain_id_2", "ligand_id"]
 
@@ -45,8 +47,18 @@ def main() -> None:
     ap.add_argument("--stem", default="foldbench_ligand_compare")
     ap.add_argument("--title", default="Protein–ligand: why the success rate differs")
     ap.add_argument("--note", default="")
+    ap.add_argument("--font-scale", type=float, default=1.0,
+                    help="multiply every text size in the figure by this (asked 2026-12-17)")
+    ap.add_argument("--bare", action="store_true",
+                    help="panels only: no title, no subtitle, no footnote, and no csv/txt written (asked 2026-12-17)")
+    ap.add_argument("--colors", nargs="+", default=None,
+                    help="one colour per run, to keep a run's colour the same as in the other figures "
+                         "(default: the palette order blue, orange, aqua, yellow)")
     a = ap.parse_args()
-    assert len(a.run) == 2, "two runs"
+    globals()["FONT_SCALE"] = a.font_scale
+    if a.colors:
+        COLORS[: len(a.colors)] = a.colors
+    assert len(a.run) >= 2, "at least two runs"
     runs = [(lab, load(Path(e), n)) for e, n, lab in a.run]
     common = set.intersection(*(set(map(tuple, d[KEY].values)) for _, d in runs))
     runs = [(lab, d[[tuple(r) in common for r in d[KEY].values]].copy()) for lab, d in runs]
@@ -66,21 +78,32 @@ def main() -> None:
         )
     tab = pd.DataFrame(rows)
     a.out.mkdir(parents=True, exist_ok=True)
-    tab.to_csv(a.out / f"{a.stem}.csv", index=False, float_format="%.4f")
+    if not a.bare:
+        tab.to_csv(a.out / f"{a.stem}.csv", index=False, float_format="%.4f")
     pb = pd.concat(best, axis=1)
-    l0, l1 = pb.columns
-    with open(a.out / f"{a.stem}_paired.txt", "w") as f:
-        f.write(f"best-of-25 ligand success per interface ({len(pb)} interfaces scored in both runs)\n")
-        f.write(f"  both runs succeed      {int((pb[l0] & pb[l1]).sum())}\n")
-        f.write(f"  only {l0:<18}{int((pb[l0] & ~pb[l1]).sum())}\n")
-        f.write(f"  only {l1:<18}{int((~pb[l0] & pb[l1]).sum())}\n")
-        f.write(f"  neither                {int((~pb[l0] & ~pb[l1]).sum())}\n\n")
+    l0 = pb.columns[0]
+    with open(os.devnull if a.bare else a.out / f"{a.stem}_paired.txt", "w") as f:
+        f.write(f"best-of-25 ligand success per interface ({len(pb)} interfaces scored in every run)\n")
+        for l1 in pb.columns[1:]:  # the first run against each other run
+            f.write(f"\n{l0} vs {l1}\n")
+            w = max(len(l0), len(l1)) + 2  # the labels can be long: pad to the longest so the counts line up
+            f.write(f"  {'both succeed':<{w + 5}}{int((pb[l0] & pb[l1]).sum())}\n")
+            f.write(f"  only {l0:<{w}}{int((pb[l0] & ~pb[l1]).sum())}\n")
+            f.write(f"  only {l1:<{w}}{int((~pb[l0] & pb[l1]).sum())}\n")
+            f.write(f"  {'neither':<{w + 5}}{int((~pb[l0] & ~pb[l1]).sum())}\n")
+        f.write("\n")
         f.write(tab.to_string(index=False, float_format=lambda v: f"{v:.2f}") + "\n")
 
-    plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 10, "axes.edgecolor": GRID, "text.color": INK,
+    plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": FONT_SCALE * 10, "axes.edgecolor": GRID, "text.color": INK,
                          "axes.labelcolor": INK, "xtick.color": MUTED, "ytick.color": MUTED})
-    fig = plt.figure(figsize=(17, 6.2), facecolor=BG)
-    gs = fig.add_gridspec(1, 3, left=0.05, right=0.98, top=0.74, bottom=0.17, wspace=0.28, width_ratios=[1, 1, 1.25])
+    n_run = len(runs)
+    # the text is in points, so a larger --font-scale needs a larger canvas and more margin or the panel titles clip
+    sc = max(1.0, a.font_scale)
+    fig = plt.figure(figsize=((5.9 * n_run + 5.2) * (1 + 0.55 * (sc - 1)), 6.2 * (1 + 0.5 * (sc - 1))), facecolor=BG)
+    gs = fig.add_gridspec(1, n_run + 1, left=0.05, right=0.98,
+                          top=(0.90 - 0.09 * (sc - 1)) if a.bare else 0.74,
+                          bottom=(0.075 + 0.05 * (sc - 1)) if a.bare else 0.17, wspace=0.28,
+                          width_ratios=[1] * n_run + [1.25])
     for i, (lab, d) in enumerate(runs):
         ax = fig.add_subplot(gs[0, i], facecolor=BG)
         ax.add_patch(plt.Rectangle((0, 0.8), 2, 0.2, color=COLORS[i], alpha=0.10, lw=0, zorder=0))
@@ -93,17 +116,20 @@ def main() -> None:
         if i == 0:
             ax.set_ylabel("lDDT-PLI (protein–ligand contacts)")
         r = tab.iloc[i]
-        ax.set_title(f"{lab}\n", loc="left", fontsize=11.5, fontweight="bold", color=COLORS[i])
-        ax.text(0, 1.015, f"every sample (n = {int(r.samples):,}); median RMSD {r.median_rmsd:.1f} Å, lDDT-PLI {r.median_lddt_pli:.2f}, "
-                f"lDDT-LP {r.median_lddt_lp:.2f}", transform=ax.transAxes, fontsize=8.5, color=MUTED, va="bottom")
-        ax.text(1.0, 0.97, f"success box\n{r.samples_both:.1f}% of samples", fontsize=8.5, color=INK, va="top")
+        ax.set_title(f"{lab}\n", loc="left", fontsize=FONT_SCALE * 11.5, fontweight="bold", color=COLORS[i])
+        # --bare drops it: wrapped it runs into the run's own title, and the tailored figure carries no explanations
+        if not a.bare:
+            ax.text(0, 1.015, f"every sample (n = {int(r.samples):,}); median RMSD {r.median_rmsd:.1f} Å, lDDT-PLI "
+                    f"{r.median_lddt_pli:.2f}, lDDT-LP {r.median_lddt_lp:.2f}", transform=ax.transAxes,
+                    fontsize=FONT_SCALE * 8.5, color=MUTED, va="bottom")
+        ax.text(1.0, 0.97, f"success box\n{r.samples_both:.1f}% of samples", fontsize=FONT_SCALE * 8.5, color=INK, va="top")
         for s in ("top", "right"):
             ax.spines[s].set_visible(False)
         ax.grid(color=GRID, lw=0.6)
         ax.set_axisbelow(True)
-    ax = fig.add_subplot(gs[0, 2], facecolor=BG)
+    ax = fig.add_subplot(gs[0, n_run], facecolor=BG)
     groups = [("RMSD < 2 Å", "rmsd_lt2"), ("lDDT-PLI > 0.8", "pli_gt08"), ("both = success", "both")]
-    y = np.arange(len(groups)) * 3.2
+    y = np.arange(len(groups)) * (1.4 * n_run + 1.8)
     h = 0.62
     for i, (lab, _) in enumerate(runs):
         r = tab.iloc[i]
@@ -111,26 +137,29 @@ def main() -> None:
             yy = y[j] + i * 1.4
             ax.barh(yy, r[f"best25_{k}"], h, color=COLORS[i], alpha=0.38)
             ax.barh(yy, r[f"samples_{k}"], h, color=COLORS[i])
-            ax.text(r[f"best25_{k}"] + 1, yy, f"{r[f'samples_{k}']:.1f} / {r[f'best25_{k}']:.1f}", va="center", fontsize=8.5, color=INK)
-    ax.set_yticks(y + 0.7, [g for g, _ in groups])
+            ax.text(r[f"best25_{k}"] + 1, yy, f"{r[f'samples_{k}']:.1f} / {r[f'best25_{k}']:.1f}", va="center", fontsize=FONT_SCALE * 8.5, color=INK)
+    ax.set_yticks(y + 0.7 * (n_run - 1), [g for g, _ in groups])
     ax.invert_yaxis()
     ax.set_xlim(0, 100)
     ax.set_xlabel("%")
-    ax.set_title("Share passing each condition\n", loc="left", fontsize=11.5, fontweight="bold")
-    ax.text(0, 1.015, "dark: one random sample (all samples) · light: best of 25 per interface · labels: dark / light",
-            transform=ax.transAxes, fontsize=8.5, color=MUTED, va="bottom")
+    ax.set_title("Share passing each condition\n", loc="left", fontsize=FONT_SCALE * 11.5, fontweight="bold")
+    if not a.bare:
+        ax.text(0, 1.015, "dark: one random sample (all samples) · light: best of 25 per interface · labels: dark / light",
+                transform=ax.transAxes, fontsize=FONT_SCALE * 8.5, color=MUTED, va="bottom")
     for s in ("top", "right", "left"):
         ax.spines[s].set_visible(False)
     ax.tick_params(axis="y", length=0)
     ax.grid(axis="x", color=GRID, lw=0.6)
     ax.set_axisbelow(True)
-    fig.text(0.05, 0.95, a.title, fontsize=15, fontweight="bold")
-    fig.text(0.05, 0.895, "FoldBench ligand success = ligand RMSD < 2 Å AND lDDT-PLI > 0.8. lDDT-LP scores only the pocket's protein atoms, so it "
-             "stays high when the pocket is right but the ligand is placed wrong.", fontsize=10, color=MUTED)
-    fig.text(0.05, 0.03, f"{len(common)} interfaces scored in both runs; 25 predictions each (5 seeds × 5 samples). Ligand RMSD after "
-             f"superposing the pocket (OpenStructure 2.8.0, FoldBench's own code). {a.note}", fontsize=8.5, color=MUTED, wrap=True)
+    if not a.bare:
+        fig.text(0.05, 0.95, a.title, fontsize=FONT_SCALE * 15, fontweight="bold")
+        fig.text(0.05, 0.895, "FoldBench ligand success = ligand RMSD < 2 Å AND lDDT-PLI > 0.8. lDDT-LP scores only the pocket's protein atoms, so it "
+                 "stays high when the pocket is right but the ligand is placed wrong.", fontsize=FONT_SCALE * 10, color=MUTED)
+        fig.text(0.05, 0.03, f"{len(common)} interfaces scored in every run; 25 predictions each (5 seeds × 5 samples). Ligand RMSD after "
+                 f"superposing the pocket (OpenStructure 2.8.0, FoldBench's own code). {a.note}", fontsize=FONT_SCALE * 8.5,
+                 color=MUTED, wrap=True)
     fig.savefig(a.out / f"{a.stem}.png", dpi=200, facecolor=BG)
-    print(f"wrote {a.out / (a.stem + '.png')}, {a.stem}.csv, {a.stem}_paired.txt")
+    print(f"wrote {a.out / (a.stem + '.png')}" + ("" if a.bare else f", {a.stem}.csv, {a.stem}_paired.txt"))
 
 
 if __name__ == "__main__":

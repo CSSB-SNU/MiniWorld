@@ -44,6 +44,9 @@ RUNS = {  # key -> (legend label, colour); also the bar order within a class
     # psk's baseline (residue type in the trunk), epoch 100: orange as in the FoldBench restype-ablation-vs-baseline figures;
     # no 4th colour validates next to blue, orange and aqua, so it never shares a figure with ep200 (checked in main)
     "base100": ("Baseline, epoch 100 (attention scores rounded to bf16)", "#eb6834"),
+    # psk's mix A (no distillation) epoch 100: aqua, the third categorical slot, as in the FoldBench three-run figures
+    # (noRestype blue, baseline orange, baseline-without-distillation aqua); never shares a figure with ep200fp32
+    "base100_nodistill": ("Baseline without distillation, epoch 100", "#1baf7a"),
 }
 CLASSES = {  # FoldBench target lists of the phase-2a evaluation (eval_phase2a/targets/<file>.txt) -> x-axis label
     "monomer_protein": "Monomer\nprotein",
@@ -64,7 +67,9 @@ PANELS = [  # (column, panel title, classes, decimals of the bar values), row by
     ("rota_outlier_pct", "Rotamer outliers % (lower = better)", PROTEIN, 1),
     ("cbeta_outlier_pct", "Cβ deviation outliers % (lower = better)", PROTEIN, 1),
 ]
-LAYOUT = (3, 2)  # rows, columns
+LAYOUT = (3, 2)  # rows, columns; --layout 6x1 gives one panel per row (and then larger axis text)
+# axis text, set in main(): a one-column figure gives every panel the full width, so the numbers can be much bigger
+XLAB_PT, TICK_PT, VALUE_PT = 16.0, 14.0, 9.5
 SUBTITLE_PT = 26  # panel titles (was 13; the user asked for about twice)
 METRICS = [p[0] for p in PANELS]
 SHORT = {"clashscore": "clashscore", "molprobity_score": "MolProbity-score", "rota_outlier_pct": "rotamer-outlier",
@@ -130,8 +135,10 @@ def rama_floor(data: dict, keys: list[str]) -> int:
 
 
 def panel(ax, metric: str, title: str, classes: list[str], dec: int, data: dict, keys: list[str], has_gt: bool,
-          bottom: float, rng: np.random.Generator):
+          bottom: float, rng: np.random.Generator, top_override: float | None = None):
     k = len(keys)
+    # the clashscore panel carries 8 classes instead of 6, so its text is nudged down to keep the names apart
+    crowd = 1.0 if len(classes) <= 6 else 0.82
     bw = min(0.8 / k, 0.28)
     tops, gts = [], []
     for i, c in enumerate(classes):
@@ -143,6 +150,9 @@ def panel(ax, metric: str, title: str, classes: list[str], dec: int, data: dict,
             gts.append((i, float(e["gt"].mean())))
     top = max(tops + [g for _, g in gts]) if tops else 1.0
     top = bottom + (top - bottom) * 1.06
+    if top_override is not None:
+        # a fixed ceiling (--ymax): the bars stay the same, the dots above it are simply off the top of the axis
+        top = top_override
     ax.set_ylim(bottom, top)
     lab_y = bottom + (top - bottom) * 0.012
     for i, c in enumerate(classes):
@@ -161,7 +171,7 @@ def panel(ax, metric: str, title: str, classes: list[str], dec: int, data: dict,
             # ... and the bar's end redrawn above them: a thick line in the bar colour with a white outline
             ax.plot([x - bw / 2 + 0.004, x + bw / 2 - 0.004], [m, m], color=RUNS[key][1], lw=3.2, solid_capstyle="butt",
                     zorder=4.5, path_effects=[pe.withStroke(linewidth=5.6, foreground="white")])
-            ax.text(x, lab_y, f"{m:.0f}" if abs(m) >= 100 else f"{m:.{dec}f}", ha="center", va="bottom", fontsize=7.5,
+            ax.text(x, lab_y, f"{m:.0f}" if abs(m) >= 100 else f"{m:.{dec}f}", ha="center", va="bottom", fontsize=VALUE_PT * crowd,
                     color=INK, zorder=6,
                     bbox=dict(boxstyle="square,pad=0.12", fc="white", ec="none"))
     half = k * bw / 2 + 0.06
@@ -175,11 +185,13 @@ def panel(ax, metric: str, title: str, classes: list[str], dec: int, data: dict,
     ax.set_title(f"{name}\n({rest}" if rest else name, loc="left", fontsize=SUBTITLE_PT, color=INK, pad=10,
                  linespacing=1.2)
     ax.set_xticks(range(len(classes)))
-    ax.set_xticklabels([CLASSES[c] for c in classes], fontsize=11, color=INK2)
+    # x class names, y tick numbers and the value at each bar's foot all enlarged (user, 2026-12-18); the value
+    # labels stop at 9.5 because three of them sit side by side inside one class slot
+    ax.set_xticklabels([CLASSES[c] for c in classes], fontsize=XLAB_PT * crowd, color=INK2)
     ax.set_xlim(-0.6, len(classes) - 0.4)
     ax.set_facecolor(SURFACE)
     ax.tick_params(axis="x", length=0, pad=6)
-    ax.tick_params(axis="y", labelsize=11, labelcolor=INK2, color=INK2, length=3)
+    ax.tick_params(axis="y", labelsize=TICK_PT, labelcolor=INK2, color=INK2, length=3)
     for s in ("top", "right"):
         ax.spines[s].set_visible(False)
     for s in ("left", "bottom"):
@@ -194,6 +206,12 @@ def main() -> None:
     ap.add_argument("--run", nargs=2, action="append", metavar=("KEY", "CSV"), default=[],
                     help=f"run key ({', '.join(RUNS)}) and its molprobity.csv")
     ap.add_argument("--gt", type=Path, help="molprobity.csv of the true structures")
+    ap.add_argument("--layout", default="3x2", metavar="ROWSxCOLS",
+                    help="panel grid, e.g. 3x2 (default) or 6x1. One column makes every panel full width, so the "
+                         "class names, tick numbers and bar values are drawn much larger.")
+    ap.add_argument("--ymax", action="append", default=[], metavar="METRIC=VALUE",
+                    help="fix a panel's y-axis top, e.g. --ymax clashscore=1000. Dots above it are clipped away; "
+                         "the bars and the printed means are unchanged.")
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--targets-dir", type=Path,
                     default=Path("/home/bsoohyuncd/software/MiniWorld/runs/v2.4.0_norestype/eval_phase2a/targets"))
@@ -203,6 +221,8 @@ def main() -> None:
     args = ap.parse_args()
     if {"ep200", "base100"} <= set(dict(args.run)):
         ap.error("ep200 and base100 are both orange: plot them in separate figures")
+    if {"ep200fp32", "base100_nodistill"} <= set(dict(args.run)):
+        ap.error("ep200fp32 and base100_nodistill are both aqua: plot them in separate figures")
     for spec in args.label:
         key, _, text = spec.partition("=")
         if key not in RUNS or not text:
@@ -234,19 +254,41 @@ def main() -> None:
              f"predictions without clashscore skipped: {no_clash}",
              "targets dropped (no value in some run): " + ("; ".join(dropped) if dropped else "none")]
 
+    global XLAB_PT, TICK_PT, VALUE_PT, SUBTITLE_PT
+    try:
+        rows, cols = (int(x) for x in args.layout.lower().split("x"))
+    except ValueError:
+        ap.error(f"--layout {args.layout}: write it as ROWSxCOLS, e.g. 6x1")
+    if rows * cols < len(PANELS):
+        ap.error(f"--layout {args.layout} holds {rows * cols} panels, {len(PANELS)} are drawn")
     plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 11})
-    rows, cols = LAYOUT
-    fig = plt.figure(figsize=(19.0, 21.0), facecolor=SURFACE)
-    gs = fig.add_gridspec(rows, cols, left=0.045, right=0.99, top=0.835, bottom=0.055, hspace=0.55, wspace=0.12)
+    if cols == 1:
+        # one panel per row: full width each, so the axis text is scaled up and the canvas grows with the rows
+        XLAB_PT, TICK_PT, VALUE_PT, SUBTITLE_PT = 24.0, 21.0, 15.0, 30
+        fig_h, head_in, foot_in = 6.6 * rows + 4.6, 3.4, 2.6
+    else:
+        fig_h, head_in, foot_in = 21.0, 21.0 * 0.165, 21.0 * 0.055
+    fig = plt.figure(figsize=(19.0, fig_h), facecolor=SURFACE)
+    gs = fig.add_gridspec(rows, cols, left=0.055, right=0.99, top=1 - head_in / fig_h, bottom=foot_in / fig_h,
+                          hspace=0.55 if cols > 1 else 0.42, wspace=0.12)
     rng = np.random.default_rng(0)
+    known = {m for m, _, _, _ in PANELS}
+    ymax: dict[str, float] = {}
+    for spec in args.ymax:
+        m, _, v = spec.partition("=")
+        if m not in known or not v:
+            ap.error(f"--ymax {spec}: METRIC one of {sorted(known)}, then =VALUE")
+        ymax[m] = float(v)
     for n, (metric, title, classes, dec) in enumerate(PANELS):
         panel(fig.add_subplot(gs[n // cols, n % cols]), metric, title, classes, dec, data, keys, args.gt is not None,
-              rama0 if metric == "rama_favored_pct" else 0.0, rng)
-    fig.text(0.012, 0.985, "\n".join(lines), fontsize=12.5, color=INK, va="top", ha="left", linespacing=1.45)
+              rama0 if metric == "rama_favored_pct" else 0.0, rng, ymax.get(metric))
+    fig.text(0.012, 1 - 0.35 / fig_h, "\n".join(lines), fontsize=12.5 if cols > 1 else 17, color=INK, va="top",
+             ha="left", linespacing=1.45)
     h = [Patch(facecolor=RUNS[k][1], label=RUNS[k][0]) for k in keys]
     if args.gt:
         h.append(Line2D([], [], color=INK, lw=1.5, ls=GT_DASH, label="GT structures (mean)"))
-    fig.legend(handles=h, loc="lower center", bbox_to_anchor=(0.5, 0.006), ncol=len(h), frameon=False, fontsize=12,
+    fig.legend(handles=h, loc="lower center", bbox_to_anchor=(0.5, (0.25 if cols > 1 else 0.5) / fig_h), ncol=len(h), frameon=False,
+               fontsize=12 if cols > 1 else 18,
                labelcolor=INK, handlelength=2.2, columnspacing=2.4)
     fig.savefig(args.out / "molprobity.png", dpi=150, facecolor=SURFACE)
     plt.close(fig)

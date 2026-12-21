@@ -89,6 +89,8 @@ def category(raw: Path, cat: str) -> tuple[list[tuple[str, float, float, int]], 
         rows.append(("RMSD<2 & lDDT-PLI>0.8 %", m, 100 * float(((b["rmsd"] < 2.0) & (b["lddt-pli"] > 0.8)).mean()), n))
         rows.append(("lDDT-LP", *both(ost, keys, ost["lddt-lp"], "max")))
         rows.append(("lDDT-PLI", *both(ost, keys, ost["lddt-pli"], "max")))
+        # the ligand RMSD itself (asked 2026-12-17); best = the lowest of the samples, as upstream does for a distance
+        rows.append(("RMSD", *both(ost, keys, ost["rmsd"], "min")))
         col = "rmsd"
     else:
         for label, c, best in (("GDT-TS", "gdt_ts", "max"), ("TM-score", "tm_score", "max"), ("RMSD", "rmsd", "min"), ("lDDT", "lddt", "max")):
