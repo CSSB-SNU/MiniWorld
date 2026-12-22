@@ -1,23 +1,28 @@
-# v2.4.0 phase 1a nr_nt pf8, MIX J of the ligand-mix experiment (2026-12-20): the distillation-ratio sweep at a FIXED ligand share.
-# Mixes A (0 %) and B/D (49.0 %) were the only two points on the distillation axis; mix I (20 %) and mix J (35 %) fill it in.
-# Ligand stays at 35 % of all samples in every point of the sweep, so a difference in the ligand result cannot come from ligand
-# exposure -- only from the distillation samples being there.  Monomer distillation keeps the 99:1 long/short split of mix B.
-#   source weights (sum 1.0): pdb 0.63, disordered_pdb 0.02, protein_monomer 0.3465, short_protein_monomer 0.0035
-#   -> distillation 35 %, disordered 2.0 %, pdb 0.63 x 100 %
-#   PDB sampler protein_ligand 100.0, every other type unchanged (their sum stays 80.0)
-#   -> ligand 35.0 %, all other PDB 28.0 %, of which PPI 8.8 %
+# v2.4.0 phase 1a nr_nt pf8, MIX J of the distillation-ratio sweep -- REDEFINED 2026-12-22 from 35 % to 10 %.
+# Mix I (20 %) landed at ligand 8.9, essentially on top of mix D's 7.8 at 49 %, while mix A at 0 % holds 28.2: between 0 and
+# 20 % the ligand capability loses 68 % of its value, and the remaining 29 points of distillation cost only 1.1 more.  The
+# collapse is a cliff, not a slope, so a point at 35 % would have sat in the flat part of the curve and measured nothing.
+# Mix J is moved to 10 % instead, to bracket where the cliff actually falls: A 0 % -> J 10 % -> I 20 % -> D 49 %.
+# Monomer distillation keeps the 99:1 long/short split of mix B, so "10 %" is 9.9 % long + 0.1 % short.
+#   source weights (sum 1.0): pdb 0.88, disordered_pdb 0.02, protein_monomer 0.099, short_protein_monomer 0.001
+#   -> distillation 10 %, disordered 2.0 %, pdb 0.88 x 100 %
+#   PDB sampler protein_ligand 52.8302, every other type unchanged (their sum stays 80.0); 0.88 x W/(80+W) = 0.35 solves to
+#      W = 80 x (0.35/0.88) / (1 - 0.35/0.88) = 52.8302
+#   -> ligand 35.0 %, all other PDB 53.0 %, of which PPI 16.6 %
+# Ligand stays at 35 % of all samples in every point of the sweep, so a difference in the ligand result cannot come from
+# ligand exposure -- only from the distillation samples being there.
 defaults:
   - phase1a_distogram_medium_v240_nr_nt_pf8_mixB
   - _self_
 data:
   train_db:
     source_weights:
-      pdb: 0.63
+      pdb: 0.88
       disordered_pdb: 0.02
-      protein_monomer: 0.3465
-      short_protein_monomer: 0.0035
+      protein_monomer: 0.099
+      short_protein_monomer: 0.001
   sampler:
-    protein_ligand: 100.0
+    protein_ligand: 52.8302
 train:
   comment: "v2.4.0-phase1a-distogram-medium-L384-nr-nt-pf8-mixJ"
   run_dir: "runs/v2.4.0/phase1a/medium_distogram_L384_nr_nt_pf8_mixJ"

@@ -4,11 +4,11 @@
 #
 # The middle point of the curriculum sweep; see phase1a_distogram_medium_v240_nr_nt_pf8_mixK.yaml for the full design:
 #   mix K   stage 2 = mix I data, distillation 20 %
-#   mix L   stage 2 = mix J data, distillation 35 %
+#   mix L   stage 2 = mix J data, distillation 10 %  (mix J was redefined from 35 % to 10 % on 2026-12-22)
 #   mix H   stage 2 = mix D data, distillation 49 %   (already measured)
 # Ligand stays at 35 % of all samples in stage 1 and in every stage 2, so the only variable is the second stage's distillation.
 #
-# Data = mix J (source weights pdb 0.63 / disordered 0.02 / protein_monomer 0.3465 / short 0.0035, sampler protein_ligand 100.0).
+# Data = mix J (source weights pdb 0.88 / disordered 0.02 / protein_monomer 0.099 / short 0.001, sampler protein_ligand 52.8302).
 # The launcher passes the mix A checkpoint with INIT_CKPT on the first attempt, and only on the first attempt -- a resume picks
 # up this run's own last.pt:
 #   sbatch --job-name=mix_1a_L --export=ALL,PHASE=1a,MIX=L,INIT_CKPT=/home/psk6950/MiniWorld/runs/v2.4.0/phase1a/\

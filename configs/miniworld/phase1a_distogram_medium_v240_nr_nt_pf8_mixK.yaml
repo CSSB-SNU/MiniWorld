@@ -6,7 +6,7 @@
 # 800+1b on ligand (30.1 vs 30.4) and beat BOTH 800+1b parents on PPI (47.3 vs 44.4 / 46.2).  Mix H's second stage was mix D,
 # i.e. distillation 49 %, the only distillation level the curriculum has ever been run at.  Mixes K and L sweep that level:
 #   mix K   stage 2 = mix I data, distillation 20 %
-#   mix L   stage 2 = mix J data, distillation 35 %
+#   mix L   stage 2 = mix J data, distillation 10 %  (mix J was redefined from 35 % to 10 % on 2026-12-22)
 #   mix H   stage 2 = mix D data, distillation 49 %   (already measured)
 # Ligand stays at 35 % of all samples in stage 1 and in every stage 2, so nothing here moves ligand exposure: the only variable
 # is how much distillation the second stage carries.  Together with the static sweep (A 0 %, I 20 %, J 35 %, D 49 %) this closes
