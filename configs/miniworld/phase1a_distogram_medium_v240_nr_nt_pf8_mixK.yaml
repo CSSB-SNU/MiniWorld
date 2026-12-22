@@ -1,24 +1,26 @@
-# v2.4.0 phase 1a nr_nt pf8, MIX K of the ligand-mix experiment (2026-12-21): the extreme end of the ligand axis --
-# protein-ligand raised to 49.0 % of ALL samples, i.e. the hard ceiling of these source weights, with distillation left at 49 %.
-# Source weights = mix B / mix D / mix G (pdb 0.5, disordered 0.02, protein_monomer 0.495, short 0.005), so the PDB share is
-# 0.5/1.02 = 0.490196 and that IS the ceiling for the ligand share.  PDB sampler protein_ligand 895.61 -> 199920, every other
-# type unchanged (their sum stays 80.0, total 200000):
-#   ligand          0.490196 x 199920/200000 = 49.0000 %   (mix G 45.00 %, mix D 35.0 %)
-#   all other PDB   0.490196 x     80/200000 =  0.0196 %   (mix G 4.02 %), of which PPI 0.0061 %, RNA 0.0049 %, DNA 0.0025 %
-#   distillation    (0.495 + 0.005)/1.02     = 49.0196 %   (unchanged)
-# The weight is 223x mix G's because the ligand share is asymptotic in it: 45 -> 49 % is not one more step of the same size,
-# it is the last 4 points of headroom collapsing onto the ceiling.  Over a 400-epoch run (100 steps x 256 = 25,600 samples an
-# epoch, 10.24 M in total) the non-ligand PDB types together contribute ~2,000 samples: ~630 protein-protein, ~500 protein-rna,
-# ~250 protein-dna, ~250 antibody-protein.  With grad_accum 128 on 2 GPUs most optimizer steps contain none of them at all, so
-# every non-ligand FoldBench column of this run is an extrapolation from near-zero training signal and must be read that way.
-# Deliberately extreme (user 2026-12-21): it bounds what the ligand share alone can buy while distillation is held at 49 %.
+# v2.4.0 nr_nt pf8, MIX K (curriculum x distillation-ratio sweep, 2026-12-22): PDB first, distillation later -- the mix H recipe
+# with the second stage's distillation share dialled down.  Mix A phase-1a epoch=0400.pt (model + optimizer + EMA + step)
+# -> mix I data for 200 more 1a epochs (400 -> 600), phase 1b skipped, phase 2a seeded from this run's epoch=0600.pt.
+#
+# Mix H (2026-12-21 result) showed the ordering matters far more than the mixture: its 600 1a epochs with no 1b matched mix A's
+# 800+1b on ligand (30.1 vs 30.4) and beat BOTH 800+1b parents on PPI (47.3 vs 44.4 / 46.2).  Mix H's second stage was mix D,
+# i.e. distillation 49 %, the only distillation level the curriculum has ever been run at.  Mixes K and L sweep that level:
+#   mix K   stage 2 = mix I data, distillation 20 %
+#   mix L   stage 2 = mix J data, distillation 35 %
+#   mix H   stage 2 = mix D data, distillation 49 %   (already measured)
+# Ligand stays at 35 % of all samples in stage 1 and in every stage 2, so nothing here moves ligand exposure: the only variable
+# is how much distillation the second stage carries.  Together with the static sweep (A 0 %, I 20 %, J 35 %, D 49 %) this closes
+# a 2 x 4 grid of {static, curriculum} x {0, 20, 35, 49} % distillation at a fixed 35 % ligand share.
+#
+# Data = mix I (source weights pdb 0.78 / disordered 0.02 / protein_monomer 0.198 / short 0.002, sampler protein_ligand 65.12).
+# The launcher passes the mix A checkpoint with INIT_CKPT on the first attempt, and only on the first attempt -- a resume picks
+# up this run's own last.pt:
+#   sbatch --job-name=mix_1a_K --export=ALL,PHASE=1a,MIX=K,INIT_CKPT=/home/psk6950/MiniWorld/runs/v2.4.0/phase1a/\
+#   medium_distogram_L384_nr_nt_pf8_mixA/2026-12-01/135532_b9af00a4/checkpoints/epoch=0400.pt ...
 defaults:
-  - phase1a_distogram_medium_v240_nr_nt_pf8_mixD
+  - phase1a_distogram_medium_v240_nr_nt_pf8_mixI
   - _self_
-data:
-  sampler:
-    protein_ligand: 199920.0
 train:
   comment: "v2.4.0-phase1a-distogram-medium-L384-nr-nt-pf8-mixK"
   run_dir: "runs/v2.4.0/phase1a/medium_distogram_L384_nr_nt_pf8_mixK"
-  num_epoch: 400   # user 2026-12-19: phase 1a trains 400 epochs from mix G on (2a seeds from epoch=0400.pt)
+  num_epoch: 600   # 400 inherited from mix A + 200 on mix I data, as mix H did on mix D data

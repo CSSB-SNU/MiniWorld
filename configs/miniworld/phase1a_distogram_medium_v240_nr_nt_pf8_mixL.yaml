@@ -1,0 +1,22 @@
+# v2.4.0 nr_nt pf8, MIX L (curriculum x distillation-ratio sweep, 2026-12-22): PDB first, distillation later -- the mix H recipe
+# with the second stage's distillation share dialled down.  Mix A phase-1a epoch=0400.pt (model + optimizer + EMA + step)
+# -> mix J data for 200 more 1a epochs (400 -> 600), phase 1b skipped, phase 2a seeded from this run's epoch=0600.pt.
+#
+# The middle point of the curriculum sweep; see phase1a_distogram_medium_v240_nr_nt_pf8_mixK.yaml for the full design:
+#   mix K   stage 2 = mix I data, distillation 20 %
+#   mix L   stage 2 = mix J data, distillation 35 %
+#   mix H   stage 2 = mix D data, distillation 49 %   (already measured)
+# Ligand stays at 35 % of all samples in stage 1 and in every stage 2, so the only variable is the second stage's distillation.
+#
+# Data = mix J (source weights pdb 0.63 / disordered 0.02 / protein_monomer 0.3465 / short 0.0035, sampler protein_ligand 100.0).
+# The launcher passes the mix A checkpoint with INIT_CKPT on the first attempt, and only on the first attempt -- a resume picks
+# up this run's own last.pt:
+#   sbatch --job-name=mix_1a_L --export=ALL,PHASE=1a,MIX=L,INIT_CKPT=/home/psk6950/MiniWorld/runs/v2.4.0/phase1a/\
+#   medium_distogram_L384_nr_nt_pf8_mixA/2026-12-01/135532_b9af00a4/checkpoints/epoch=0400.pt ...
+defaults:
+  - phase1a_distogram_medium_v240_nr_nt_pf8_mixJ
+  - _self_
+train:
+  comment: "v2.4.0-phase1a-distogram-medium-L384-nr-nt-pf8-mixL"
+  run_dir: "runs/v2.4.0/phase1a/medium_distogram_L384_nr_nt_pf8_mixL"
+  num_epoch: 600   # 400 inherited from mix A + 200 on mix J data, as mix H did on mix D data

@@ -1,0 +1,10 @@
+# v2.4.0 nr_nt pf8 curriculum sweep (2026-12-22): mix K phase 2a_full seeded from the mix-K phase-1a epoch-600 EMA.
+# Mix K's phase 1a is the curriculum mix A ep400 -> mix I data for 200 epochs, so 600 is where it ends and phase 1b is skipped,
+# exactly as for mix H.  TRUNK UNFROZEN, 100 epochs.
+defaults:
+  - phase2a_full_medium_v240_nr_nt_pf8_mixK
+  - _self_
+train:
+  comment: "v2.4.0-phase2a-full-diffusion-medium-L384-nr-nt-pf8-mixK-from1a0600"
+  run_dir: "runs/v2.4.0/phase2a_full/medium_diffusion_L384_nr_nt_pf8_mixK_from1a0600"
+  num_epoch: 100
