@@ -20,8 +20,9 @@ except ModuleNotFoundError:
     XPredDecoupledDiffuserConfig = None  # type: ignore[assignment]
 
 try:
-    from .models import SharedConfig
+    from .models import ContextConfig, SharedConfig
 except ModuleNotFoundError:
+    ContextConfig = None  # type: ignore[assignment]
     SharedConfig = None  # type: ignore[assignment]
 
 __all__ = [
@@ -34,6 +35,8 @@ __all__ = [
     "TokenizerConfig",
 ]
 
+if ContextConfig is not None:
+    __all__.append("ContextConfig")
 if SharedConfig is not None:
     __all__.append("SharedConfig")
 

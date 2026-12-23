@@ -2,9 +2,32 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from miniworld.modules import ImplementationType
+
+
+class ContextConfig(BaseModel):
+    """Modular on/off switches for context-injection methods on branch addContext.
+
+    All toggles default to False (= bit-for-bit origin/main baseline, 0 extra params).
+    Future context methods on addContext add their own independent bool flags here.
+    """
+
+    # Method 1: 3-channel purely atomic inter-residue covalent bond flags -> Stage 1 & 3 c_l.
+    use_atom_bond_cond: bool = False
+    # Optional per-stage overrides (None inherits ``use_atom_bond_cond``):
+    use_input_atom_bond_cond: bool | None = None
+    use_diffusion_atom_bond_cond: bool | None = None
+
+    def atom_bond_cond_for(self, stage: Literal["input", "diffusion"]) -> bool:
+        """Resolve whether atomic bond conditioning is active for ``stage``."""
+        override = (
+            self.use_input_atom_bond_cond
+            if stage == "input"
+            else self.use_diffusion_atom_bond_cond
+        )
+        return self.use_atom_bond_cond if override is None else override
 
 
 class SharedConfig(BaseModel):
@@ -34,6 +57,7 @@ class SharedConfig(BaseModel):
 
     implementation: ImplementationType = ImplementationType.PYTORCH
     use_checkpoint: bool = False
+    context: ContextConfig = Field(default_factory=ContextConfig)
 
 
 class AtomSWAConfig(BaseModel):

@@ -1,0 +1,26 @@
+# v2.4.0 addContext phase 2a_full nr_nt pf8, MIX A (no monomer distillation, 35.03% protein-ligand, restype ON).
+# Seeded directly from Phase 1a epoch=0400 EMA (no Phase 1b) + fresh EDM diffusion head, TRUNK UNFROZEN,
+# 100 epochs at L384 (directly comparable to eval_psk_mixA_ep100_fj).
+# Toggle atomic bond conditioning via model.shared.context.use_atom_bond_cond (true/false).
+defaults:
+  - phase2a_full_medium_v240_nr_nt_pf8_mixA
+  - _self_
+
+model:
+  freeze_trunk: false
+  shared:
+    context:
+      use_atom_bond_cond: true
+
+train:
+  comment: "v2.4.0-addContext-phase2a-full-medium-L384-nr-nt-pf8-mixA-from1a400"
+  run_dir: "runs/v2.4.0_addContext_nr_nt_pf8_mixA/phase2a_full/runs"
+  num_epoch: 100
+  grad_accum_steps: 64
+  trunk_lr_scale: 1.0
+  param_policy:
+    freeze: []
+    default: load_existing
+
+loss:
+  distogram_loss: 0.03

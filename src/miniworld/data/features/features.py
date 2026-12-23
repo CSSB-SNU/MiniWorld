@@ -2,9 +2,9 @@ from dataclasses import dataclass
 
 import torch
 from jaxtyping import Bool, Float, Int
-from miniworld.utils.typecheck import typecheck
 
 from miniworld.training.batch import BaseBatch
+from miniworld.utils.typecheck import typecheck
 
 
 @typecheck
@@ -33,6 +33,10 @@ class StructureFeatures(BaseBatch):
     # ``_gen_bond_feature`` cannot do correctly across replays with fresh batches).
     # ``None`` -> model falls back to ``_gen_bond_feature`` (legacy / eager path).
     token_bond_feat: Bool[torch.Tensor, "B L_res L_res"] | None = None
+    # Per-atom inter-residue covalent linkage flags [prev_uid, next_uid, other_uid]:
+    # True only on the physical atom forming a covalent bond across distinct residues
+    # (peptide C-N, phosphodiester O3'-P, or inter-residue struct_conn == "covale").
+    atom_bond_feat: Bool[torch.Tensor, "B L_atom 3"] | None = None
     # Per-atom "representative atom" flag for the CB/pseudo-beta distogram target:
     # exactly one atom per token is True (CB, or CA when CB is absent, e.g. glycine),
     # so masking atom_pos_mask by this leaves one atom/token and the token-token

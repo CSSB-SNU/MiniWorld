@@ -1,9 +1,7 @@
 import torch
-from miniworld.layers.implementation import to_engine_impl
-from jaxtyping import Bool, Float, Int
 from foldjet_engine.modules import LayerNorm, Transition
 from foldjet_engine.modules.functional import build_attention_params
-from miniworld.utils.typecheck import typecheck
+from jaxtyping import Bool, Float, Int
 from pydantic import BaseModel
 from torch import nn
 from torch.utils.checkpoint import checkpoint
@@ -22,11 +20,14 @@ from miniworld.layers import (
     RelativePositionEmbedding,
     fourier_embedding,
 )
+from miniworld.layers.implementation import to_engine_impl
 from miniworld.layers.primitives import (
     Linear,
 )
 from miniworld.modules import DiffusionTransformer, SWAAtomTransformer
+from miniworld.modules.atom_context import AtomContextConditioner
 from miniworld.modules.bias_only_token_dit import BiasOnlyTokenDiT
+from miniworld.utils.typecheck import typecheck
 
 
 def _make_atom_transformer(
@@ -593,6 +594,12 @@ class SWAAtomAttentionEncoder(nn.Module):
             Linear(d_single_atom, self.d_single_token, bias=False),
             nn.ReLU(),
         )
+        self.atom_context = AtomContextConditioner(
+            d_single_atom,
+            shared_config.context,
+            stage="diffusion",
+            implementation=resolved.implementation,
+        )
 
     def forward(
         self,
@@ -624,6 +631,12 @@ class SWAAtomAttentionEncoder(nn.Module):
         atom_single_cond = (
             atom_single_cond + to_add_single[batch_1d_idx, atom_to_token]
         )  # [B, L, d]
+        atom_single_cond = self.atom_context(
+            atom_single_cond,
+            structure=structure,
+            reference=reference,
+            scheme=scheme,
+        )
 
         atom_single_rep = atom_single_cond.unsqueeze(0)
         to_add = self.noisy_to_atom_single_rep(

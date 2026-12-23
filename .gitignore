@@ -10,6 +10,7 @@ outputs/
 # tooling scripts are source, not launch artifacts
 !/scripts/*.sh
 !/scripts/**/*.sh
+!/submit/*.sh
 wandb/
 # one-off launch files (formerly submits/); only reviewed ones are tracked
 /scripts/slurm/
@@ -44,4 +45,5 @@ docs/paper/main.pdf
 # Separate engine worktrees and local proof environment.
 /.engine-release-2.0.0/
 /.engine-v2-proof/
-.cutlass/
+/.cutlass
+/.cutlass/

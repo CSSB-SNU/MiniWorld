@@ -9,10 +9,13 @@ pair tensor is not materialized.
 from __future__ import annotations
 
 import torch
-from miniworld.layers.implementation import to_engine_impl
-from jaxtyping import Bool, Float, Int
 from foldjet_engine.modules import InputFeatureEmbedder as EngineInputFeatureEmbedder
-from miniworld.utils.typecheck import typecheck
+from foldjet_engine.modules.embedder import (
+    atom_single_features,
+    atom_single_features_esmfold2,
+)
+from foldjet_engine.modules.functional import build_attention_params
+from jaxtyping import Bool, Float, Int
 
 from miniworld.configs import SharedConfig
 from miniworld.configs.models import AtomSWAConfig
@@ -21,8 +24,11 @@ from miniworld.data.features.features import (
     SchemeFeatures,
     StructureFeatures,
 )
+from miniworld.layers.implementation import to_engine_impl
 from miniworld.modules import DiffusionTransformer
+from miniworld.modules.atom_context import AtomContextConditioner
 from miniworld.modules.input_embedder import InputFeatureEmbedder
+from miniworld.utils.typecheck import typecheck
 
 
 class ESMFold2InputAtomAttentionEncoder(EngineInputFeatureEmbedder):
@@ -58,6 +64,18 @@ class ESMFold2InputAtomAttentionEncoder(EngineInputFeatureEmbedder):
         self.d_single_token = shared_config.d_single
         self.atom_swa_config = atom_swa_config
         self.head_dim = shared_config.d_single_atom // diffusion_config.n_head
+        self.atom_context = AtomContextConditioner(
+            shared_config.d_single_atom,
+            shared_config.context,
+            stage="input",
+            implementation=diffusion_config.implementation,
+        )
+
+    def set_backend(self, backend: str = "pytorch"):
+        out = super().set_backend(backend)
+        if hasattr(self, "atom_context"):
+            self.atom_context.set_backend(self.backend)
+        return out
 
     @typecheck
     def _scatter_atom_to_token(
@@ -77,12 +95,49 @@ class ESMFold2InputAtomAttentionEncoder(EngineInputFeatureEmbedder):
         scheme: SchemeFeatures,
         structure: StructureFeatures,
     ) -> Float[torch.Tensor, "B L_token d_single_token"]:
-        return super().forward(
-            reference.pos,
-            reference.mask,
-            reference.element,
-            reference.charge,
-            reference.space_uid,
+        if not self.atom_context.enabled:
+            return super().forward(
+                reference.pos,
+                reference.mask,
+                reference.element,
+                reference.charge,
+                reference.space_uid,
+                structure.atom_mask,
+                scheme.atom_to_token_idx_map,
+                int(scheme.token_idx.shape[1]),
+            )
+
+        if self.features == "esmfold2":
+            projected = self.to_atom_single_cond(
+                atom_single_features_esmfold2(
+                    reference.pos,
+                    reference.charge,
+                    structure.atom_mask,
+                    reference.element,
+                )
+            )
+            c_l = self.atom_norm(projected).to(projected.dtype)
+        else:
+            c_l = self.to_atom_single_cond(
+                atom_single_features(
+                    reference.pos,
+                    reference.mask,
+                    reference.element,
+                    reference.charge,
+                )
+            )
+        c_l = self.atom_context(
+            c_l,
+            structure=structure,
+            reference=reference,
+            scheme=scheme,
+        )
+        cos, sin = self.atom_transformer.build_rope(reference.pos, reference.space_uid)
+        params = build_attention_params(cos, sin, structure.atom_mask, num_aug=1)
+        single = self.atom_transformer(c_l, c_l, params)
+        single = self.atom_out_norm(single).to(single.dtype)
+        return self.to_tokens(
+            single,
             structure.atom_mask,
             scheme.atom_to_token_idx_map,
             int(scheme.token_idx.shape[1]),

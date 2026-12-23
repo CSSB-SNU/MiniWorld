@@ -393,6 +393,7 @@ def build_inference_batch(
         _bi, _bj = _bi[_keep], _bj[_keep]
         token_bond_feat[_bi, _bj] = True
         token_bond_feat[_bj, _bi] = True
+    atom_bond_feat = _build_inference_atom_bond_feat(expansions, total_atoms)
     # No experimental coordinates exist in an inference input. Solvers/output
     # writers use atom_mask (existence), not atom_pos_mask (observed ground truth).
     structure = StructureFeatures.from_sample(
@@ -404,6 +405,7 @@ def build_inference_batch(
         token_mask=torch.ones(total_tokens, dtype=torch.bool),
         token_bond=torch.from_numpy(token_bond.astype(np.int64)),
         token_bond_feat=token_bond_feat,
+        atom_bond_feat=atom_bond_feat,
     )
 
     # --- Templates ---
@@ -947,6 +949,84 @@ def _residue_token_assignment(
         local_frag = remap[local_frag]
         n_frags = int(unique.shape[0])
     return local_frag, n_frags
+
+
+def _build_inference_atom_bond_feat(
+    expansions: list[_ChainExpansion],
+    total_atoms: int,
+) -> torch.Tensor:
+    """Per-atom inter-residue covalent linkage flags ``[total_atoms, 3]`` (prev, next, other).
+
+    Mirrors ``convert._build_atom_bond_feat`` for inference inputs:
+      * polypeptide consecutive residues (``residue_idx_for_relpos[r+1] - [r] == 1``): ``C(r) -> N(r+1)``;
+      * nucleic-acid consecutive residues (``residue_idx_for_relpos[r+1] - [r] == 1``): ``O3'(r) -> P(r+1)``;
+      * explicit ``branched_bonds`` residue pairs ``(ra, rb)`` within a chain.
+    """
+    out = np.zeros((total_atoms, 3), dtype=bool)
+    if total_atoms == 0:
+        return torch.from_numpy(out)
+
+    def _find_atom(res: CCDResidue, res_start: int, target: str) -> int:
+        for idx, aid in enumerate(res.atom_ids):
+            if str(aid).strip().upper() == target:
+                return res_start + idx
+        return -1
+
+    for exp in expansions:
+        n_res = exp.n_residues
+        if n_res == 0:
+            continue
+        res_starts = np.empty(n_res, dtype=np.int64)
+        cursor = exp.atom_offset
+        for r, res in enumerate(exp.residues):
+            res_starts[r] = cursor
+            cursor += res.n_atoms
+
+        et = exp.spec.entity_type
+        if n_res > 1 and et in (
+            EntityType.PROTEIN,
+            EntityType.RNA,
+            EntityType.DNA,
+            EntityType.NA_HYBRID,
+        ):
+            src_name, dst_name = (
+                ("C", "N") if et == EntityType.PROTEIN else ("O3'", "P")
+            )
+            rel_idx = exp.residue_idx_for_relpos
+            for r in range(n_res - 1):
+                if int(rel_idx[r + 1] - rel_idx[r]) != 1:
+                    continue
+                a_src = _find_atom(exp.residues[r], int(res_starts[r]), src_name)
+                a_dst = _find_atom(
+                    exp.residues[r + 1], int(res_starts[r + 1]), dst_name
+                )
+                if a_src >= 0 and a_dst >= 0:
+                    out[a_src, 1] = True  # next
+                    out[a_dst, 0] = True  # prev
+
+        for ra, rb in exp.spec.branched_bonds:
+            if not (0 <= ra < n_res and 0 <= rb < n_res) or ra == rb:
+                continue
+            if exp.residues[ra].n_atoms == 0 or exp.residues[rb].n_atoms == 0:
+                continue
+            ga = _find_atom(exp.residues[ra], int(res_starts[ra]), "C1")
+            if ga < 0:
+                ga = int(res_starts[ra])
+            gb = _find_atom(exp.residues[rb], int(res_starts[rb]), "C1")
+            if gb < 0:
+                gb = int(res_starts[rb])
+            dr = int(rb - ra)
+            if dr == 1:
+                out[ga, 1] = True
+                out[gb, 0] = True
+            elif dr == -1:
+                out[ga, 0] = True
+                out[gb, 1] = True
+            else:
+                out[ga, 2] = True
+                out[gb, 2] = True
+
+    return torch.from_numpy(out)
 
 
 def _build_token_bonds(expansions: list[_ChainExpansion]) -> np.ndarray:

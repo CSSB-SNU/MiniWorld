@@ -1,0 +1,17 @@
+# v2.4.0 addContext phase 1a nr_nt pf8, MIX A (no monomer distillation, 35.03% protein-ligand, restype ON).
+# Trains for 400 epochs at L384 before direct EMA handoff to unfrozen Phase 2a (no Phase 1b).
+# Toggle atomic bond conditioning via model.shared.context.use_atom_bond_cond (true/false).
+defaults:
+  - phase1a_distogram_medium_v240_nr_nt_pf8_mixA
+  - _self_
+
+model:
+  shared:
+    context:
+      use_atom_bond_cond: true
+
+train:
+  comment: "v2.4.0-addContext-phase1a-distogram-medium-L384-nr-nt-pf8-mixA-400ep"
+  run_dir: "runs/v2.4.0_addContext_nr_nt_pf8_mixA/phase1a"
+  num_epoch: 400
+  grad_accum_steps: 64

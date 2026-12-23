@@ -295,6 +295,7 @@ def to_structure_features(
         atom_pos_mask=atom_mask,
         n_tokens=cropped_token_len,
     )
+    atom_bond_feat = _build_atom_bond_feat(cifmol=cifmol)
 
     return StructureFeatures.from_sample(
         atom_pos=torch.from_numpy(atom_pos.astype(np.float32)),
@@ -305,11 +306,126 @@ def to_structure_features(
         token_mask=torch.ones((cropped_token_len,), dtype=torch.bool),  # all ones
         token_bond=torch.from_numpy(token_bond.astype(np.int64)),
         token_bond_feat=token_bond_feat,
+        atom_bond_feat=torch.from_numpy(atom_bond_feat),
         atom_is_rep=torch.from_numpy(atom_is_rep),
         bond_atom_pairs=torch.from_numpy(bond_atom_pairs),
         token_frame_atoms=torch.from_numpy(token_frame_atoms),
         token_frame_mask=torch.from_numpy(token_frame_mask),
     )
+
+
+_PEPTIDE_CHAIN_TAGS = frozenset({"A", "P", "Q"})
+_NUCLEIC_CHAIN_TAGS = frozenset({"R", "D", "N"})
+_NONPOLY_CHAIN_TAGS = frozenset({"L", "B"})
+
+
+def _build_atom_bond_feat(cifmol: CIFMolAttached) -> np.ndarray:
+    """Per-atom inter-residue covalent linkage flags ``[L_atom, 3]`` (prev, next, other).
+
+    Depends strictly on sequence/topology (never ground-truth 3D coordinates) so
+    training and inference produce identical features:
+      * channel 0 (prev): atom bonds to an atom in cropped residue ``r - 1``;
+      * channel 1 (next): atom bonds to an atom in cropped residue ``r + 1``;
+      * channel 2 (other): atom bonds to an atom in cropped residue ``r'`` with ``|r' - r| > 1``.
+    """
+    atom_to_res = np.asarray(cifmol.index_table.atom_to_res, dtype=np.int64)
+    n_atoms = atom_to_res.shape[0]
+    out = np.zeros((n_atoms, 3), dtype=bool)
+    if n_atoms == 0:
+        return out
+
+    names = np.char.strip(np.char.upper(np.asarray(cifmol.atoms.id).astype(str)))
+    res_to_chain = np.asarray(cifmol.index_table.res_to_chain, dtype=np.int64)
+    cif_idx = np.asarray(cifmol.residues.cif_idx.value, dtype=np.int64)
+    n_res = cif_idx.shape[0]
+    n_chains = int(cifmol.chains.chain_id.shape[0])
+
+    chain_kinds: list[str] = ["other"] * n_chains
+    try:
+        seq_ids = cifmol.chains.seq_id.value.tolist()
+    except biomol.exceptions.FeatureKeyError:
+        seq_ids = None
+    try:
+        ent_types = [str(x).strip().lower() for x in cifmol.chains.entity_type.value.tolist()]
+    except biomol.exceptions.FeatureKeyError:
+        ent_types = [""] * n_chains
+
+    for ci in range(n_chains):
+        tag = molecule_tag(seq_ids[ci]) if seq_ids is not None and ci < len(seq_ids) else ""
+        et = ent_types[ci] if ci < len(ent_types) else ""
+        if tag in _PEPTIDE_CHAIN_TAGS or "polypeptide" in et:
+            chain_kinds[ci] = "peptide"
+        elif tag in _NUCLEIC_CHAIN_TAGS or "ribonucleotide" in et:
+            chain_kinds[ci] = "nucleic"
+        elif tag in _NONPOLY_CHAIN_TAGS or et in {"non-polymer", "branched"}:
+            chain_kinds[ci] = "nonpoly"
+        elif et == "polymer":
+            chain_kinds[ci] = "polymer_auto"
+
+    c_of_res = np.full(n_res, -1, dtype=np.int64)
+    n_of_res = np.full(n_res, -1, dtype=np.int64)
+    ca_of_res = np.full(n_res, -1, dtype=np.int64)
+    o3_of_res = np.full(n_res, -1, dtype=np.int64)
+    p_of_res = np.full(n_res, -1, dtype=np.int64)
+    c1p_of_res = np.full(n_res, -1, dtype=np.int64)
+    for target, table in (
+        ("C", c_of_res),
+        ("N", n_of_res),
+        ("CA", ca_of_res),
+        ("O3'", o3_of_res),
+        ("P", p_of_res),
+        ("C1'", c1p_of_res),
+    ):
+        hits = np.flatnonzero(names == target)
+        if hits.size > 0:
+            _, first = np.unique(atom_to_res[hits], return_index=True)
+            chosen = hits[first]
+            table[atom_to_res[chosen]] = chosen
+
+    if n_res > 1:
+        same_chain = res_to_chain[:-1] == res_to_chain[1:]
+        consec = same_chain & ((cif_idx[1:] - cif_idx[:-1]) == 1)
+        for r in np.flatnonzero(consec):
+            kind = chain_kinds[int(res_to_chain[r])]
+            if kind == "peptide" or (
+                kind == "polymer_auto" and ca_of_res[r] >= 0 and ca_of_res[r + 1] >= 0
+            ):
+                a_src, a_dst = int(c_of_res[r]), int(n_of_res[r + 1])
+            elif kind == "nucleic" or (
+                kind == "polymer_auto" and c1p_of_res[r] >= 0 and c1p_of_res[r + 1] >= 0
+            ):
+                a_src, a_dst = int(o3_of_res[r]), int(p_of_res[r + 1])
+            else:
+                a_src, a_dst = -1, -1
+            if a_src >= 0 and a_dst >= 0:
+                out[a_src, 1] = True  # next
+                out[a_dst, 0] = True  # prev
+
+    try:
+        sc_val = cifmol.atoms.struct_conn.value[:, 0]
+        covale = sc_val == "covale"
+        src = cifmol.atoms.struct_conn.src[covale].astype(np.int64, copy=False)
+        dst = cifmol.atoms.struct_conn.dst[covale].astype(np.int64, copy=False)
+    except biomol.exceptions.FeatureKeyError:
+        src = np.empty(0, dtype=np.int64)
+        dst = np.empty(0, dtype=np.int64)
+
+    valid = (src >= 0) & (dst >= 0) & (src < n_atoms) & (dst < n_atoms)
+    for a, b in zip(src[valid], dst[valid]):
+        dr = int(atom_to_res[b] - atom_to_res[a])
+        if dr == 0:
+            continue
+        if dr == 1:
+            out[a, 1] = True
+            out[b, 0] = True
+        elif dr == -1:
+            out[a, 0] = True
+            out[b, 1] = True
+        else:
+            out[a, 2] = True
+            out[b, 2] = True
+
+    return out
 
 
 def _build_token_frame_atoms(
