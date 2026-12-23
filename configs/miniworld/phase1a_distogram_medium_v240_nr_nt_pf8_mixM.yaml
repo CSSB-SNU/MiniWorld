@@ -1,0 +1,21 @@
+# v2.4.0 nr_nt pf8, MIX M (2026-12-24): mix H's curriculum carried to the full 800 1a epochs, then phase 1b, then phase 2a --
+# the first curriculum run to get the phase 1b that every mix A-F run got.  Mix H phase-1a epoch=0600.pt (model + optimizer +
+# EMA + step) -> mix D data for 200 more 1a epochs (600 -> 800).  Mix H itself is mix A ep400 -> mix D data for 200 epochs, so
+# mix M is: mix A data for 400 epochs, then mix D data for 400 epochs, then 1b (800 -> 900), then 2a from epoch=0900.
+#
+# Why: mix H (600 1a epochs, no 1b) already matched mix A's 800+1b on ligand (30.1 vs 30.4) and beat both 800+1b parents on
+# PPI (47.3 vs 44.4 / 46.2) while running 300 fewer epochs.  The 1b + extra-400-epoch premium is a near-constant +2 pp,
+# measured on both mix A (ligand 28.23 -> 30.42, PPI 41.94 -> 44.44) and mix D (7.83 -> 10.20, 43.73 -> 46.24), so giving
+# mix H the same treatment is the one remaining change whose size is already known rather than guessed.
+#
+# Mix M is the structural mirror of mix F (mix B ep400 -> mix A data to 800 -> 1b 900), with the data directions swapped.
+# Data = mix D.  The launcher passes the mix H checkpoint with INIT_CKPT on the first attempt, and only on the first attempt:
+#   sbatch --job-name=mix_1a_M --export=ALL,PHASE=1a,MIX=M,INIT_CKPT=/home/psk6950/MiniWorld/runs/v2.4.0/phase1a/\
+#   medium_distogram_L384_nr_nt_pf8_mixH/run1/checkpoints/epoch=0600.pt ...
+defaults:
+  - phase1a_distogram_medium_v240_nr_nt_pf8_mixD
+  - _self_
+train:
+  comment: "v2.4.0-phase1a-distogram-medium-L384-nr-nt-pf8-mixM"
+  run_dir: "runs/v2.4.0/phase1a/medium_distogram_L384_nr_nt_pf8_mixM"
+  num_epoch: 800   # 600 inherited from mix H + 200 on mix D data; phase 1b then takes it 800 -> 900

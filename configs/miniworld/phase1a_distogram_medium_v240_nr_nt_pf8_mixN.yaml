@@ -1,0 +1,22 @@
+# v2.4.0 nr_nt pf8, MIX N (2026-12-24): the late-switch curriculum.  Mix A phase-1a epoch=0800.pt (model + optimizer + EMA +
+# step) -> mix D data for 200 more 1a epochs (800 -> 1000), then phase 1b (1000 -> 1100), then phase 2a from epoch=1100.
+#
+# Mix H switches from mix A data to mix D data at epoch 400; mix N switches at 800 instead, giving the distillation-free
+# stage twice as long to set the ligand capability before any distillation arrives.  Mix M keeps mix H's switch point and
+# extends the second stage instead, so M and N together separate "when to switch" from "how long the second stage runs":
+#   mix M   mix A 400 + mix D 400  ->  1a 800,  1b 900
+#   mix N   mix A 800 + mix D 200  ->  1a 1000, 1b 1100
+# Mix N is the structural mirror of mix E (mix B ep800 -> mix A data to 1000 -> 1b 1100), with the data directions swapped;
+# in that mirror the late switch was mildly the better one (ligand 12.0 vs 11.1, PPI 48.0 vs 47.3), though its RNA was far
+# worse (29.4 vs 36.8).
+#
+# Data = mix D.  The launcher passes the mix A checkpoint with INIT_CKPT on the first attempt, and only on the first attempt:
+#   sbatch --job-name=mix_1a_N --export=ALL,PHASE=1a,MIX=N,INIT_CKPT=/home/psk6950/MiniWorld/runs/v2.4.0/phase1a/\
+#   medium_distogram_L384_nr_nt_pf8_mixA/2026-12-01/135532_b9af00a4/checkpoints/epoch=0800.pt ...
+defaults:
+  - phase1a_distogram_medium_v240_nr_nt_pf8_mixD
+  - _self_
+train:
+  comment: "v2.4.0-phase1a-distogram-medium-L384-nr-nt-pf8-mixN"
+  run_dir: "runs/v2.4.0/phase1a/medium_distogram_L384_nr_nt_pf8_mixN"
+  num_epoch: 1000   # 800 inherited from mix A + 200 on mix D data; phase 1b then takes it 1000 -> 1100

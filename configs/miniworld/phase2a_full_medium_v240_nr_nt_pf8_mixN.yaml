@@ -1,0 +1,10 @@
+# v2.4.0 nr_nt pf8 mix N phase 2a_full: TRUNK UNFROZEN, 100 epochs (user 2026-12-18), seeded from this mix's own phase-1b
+# epoch=1100 EMA (launcher B1_EP=1100).  Mix D data -- the data mix N's phase 1a and 1b both ran on (= phase2a_full mixD with
+# the mix N run dir), exactly as mix H takes the mix D data it ended on.
+defaults:
+  - phase2a_full_medium_v240_nr_nt_pf8_mixD
+  - _self_
+train:
+  comment: "v2.4.0-phase2a-full-diffusion-medium-L384-nr-nt-pf8-mixN"
+  run_dir: "runs/v2.4.0/phase2a_full/medium_diffusion_L384_nr_nt_pf8_mixN"
+  num_epoch: 100
